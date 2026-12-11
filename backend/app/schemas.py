@@ -10,7 +10,6 @@ from pydantic import (
     Field,
     StrictInt,
     computed_field,
-    field_serializer,
     field_validator,
 )
 
@@ -239,12 +238,27 @@ class BookingResponse(BaseModel):
     id: int
     event_id: int
     event_name: str
+    event_venue: str
+    event_date_time: datetime
     tickets: int
-    unit_price_paise: int
-    total_price_paise: int
+    unit_price_paise: int = Field(exclude=True)
+    total_price_paise: int = Field(exclude=True)
     booked_at: datetime
     status: Literal["confirmed", "cancelled"]
 
-    @field_serializer("unit_price_paise", "total_price_paise")
-    def serialize_paise(self, value: int) -> str:
-        return f"{value // 100}.{value % 100:02d}"
+    @field_validator("event_date_time", "booked_at", mode="before")
+    @classmethod
+    def ensure_utc_timestamp(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            return value.replace(tzinfo=UTC)
+        return value.astimezone(UTC)
+
+    @computed_field
+    @property
+    def unit_price(self) -> str:
+        return f"{self.unit_price_paise // 100}.{self.unit_price_paise % 100:02d}"
+
+    @computed_field
+    @property
+    def total_price(self) -> str:
+        return f"{self.total_price_paise // 100}.{self.total_price_paise % 100:02d}"

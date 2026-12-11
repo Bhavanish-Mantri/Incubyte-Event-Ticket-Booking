@@ -137,3 +137,15 @@ class Booking(Base):
 
     user: Mapped[User] = relationship(back_populates="bookings")
     event: Mapped[Event] = relationship(back_populates="bookings")
+
+    @property
+    def event_name(self) -> str:
+        return self.event.name
+
+    @property
+    def event_venue(self) -> str:
+        return self.event.venue
+
+    @property
+    def event_date_time(self) -> datetime:
+        return self.event.date_time

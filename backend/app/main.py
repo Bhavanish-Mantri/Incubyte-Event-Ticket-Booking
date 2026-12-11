@@ -7,6 +7,7 @@ from app.config import get_settings
 from app.database import engine
 from app.models import Base
 from app.routers.auth import router as auth_router
+from app.routers.bookings import router as bookings_router
 from app.routers.events import router as events_router
 
 
@@ -28,6 +29,7 @@ app.add_middleware(
 Base.metadata.create_all(bind=engine)
 app.include_router(auth_router, prefix="/api")
 app.include_router(events_router, prefix="/api")
+app.include_router(bookings_router, prefix="/api")
 
 
 @app.exception_handler(HTTPException)
@@ -62,6 +64,20 @@ async def handle_validation_exception(
         content={
             "detail": "Request validation failed.",
             "code": "VALIDATION_ERROR",
+        },
+    )
+
+
+@app.exception_handler(Exception)
+async def handle_unexpected_exception(
+    _request: Request,
+    _exc: Exception,
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": "An unexpected server error occurred.",
+            "code": "INTERNAL_SERVER_ERROR",
         },
     )
 

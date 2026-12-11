@@ -1,6 +1,8 @@
 import type {
   ApiErrorPayload,
+  BookingSummary,
   EventFilters,
+  EventMutation,
   EventPage,
   EventSummary,
   LoginRequest,
@@ -94,5 +96,43 @@ export const api = {
 
   getEvent(eventId: string): Promise<EventSummary> {
     return request(`/events/${encodeURIComponent(eventId)}`)
+  },
+
+  bookEvent(eventId: number, tickets: number): Promise<BookingSummary> {
+    return request(`/events/${eventId}/book`, {
+      method: 'POST',
+      body: jsonBody({ tickets }),
+    })
+  },
+
+  getMyBookings(): Promise<BookingSummary[]> {
+    return request('/bookings/me')
+  },
+
+  getBooking(bookingId: string): Promise<BookingSummary> {
+    return request(`/bookings/${encodeURIComponent(bookingId)}`)
+  },
+
+  cancelBooking(bookingId: number): Promise<BookingSummary> {
+    return request(`/bookings/${bookingId}/cancel`, { method: 'POST' })
+  },
+
+  createEvent(event: EventMutation): Promise<EventSummary> {
+    return request('/events', { method: 'POST', body: jsonBody(event) })
+  },
+
+  updateEvent(eventId: number, event: EventMutation): Promise<EventSummary> {
+    return request(`/events/${eventId}`, { method: 'PUT', body: jsonBody(event) })
+  },
+
+  deleteEvent(eventId: number): Promise<void> {
+    return request(`/events/${eventId}`, { method: 'DELETE' })
+  },
+
+  addEventSeats(eventId: number, seats: number): Promise<EventSummary> {
+    return request(`/events/${eventId}/add-seats`, {
+      method: 'POST',
+      body: jsonBody({ seats }),
+    })
   },
 }

@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 
+import { formatRupees } from '../services/currency'
+import { eventHasStarted } from '../services/time'
 import type { EventSummary } from '../types/api'
 
 function eventDate(dateTime: string): string {
@@ -12,6 +14,7 @@ function eventDate(dateTime: string): string {
 
 export function EventCard({ event }: { event: EventSummary }) {
   const soldOut = event.seats_available === 0
+  const started = eventHasStarted(event.date_time)
 
   return (
     <article className="event-card" aria-label={`${event.name} at ${event.venue}`}>
@@ -27,7 +30,7 @@ export function EventCard({ event }: { event: EventSummary }) {
             <p className="eyebrow">{event.event_code}</p>
             <h2>{event.name}</h2>
           </div>
-          <span className="price-tag">₹{event.ticket_price}</span>
+          <span className="price-tag">{formatRupees(event.ticket_price)}</span>
         </div>
         <p className="event-venue">
           <span aria-hidden="true">⌖</span> {event.venue}
@@ -40,9 +43,15 @@ export function EventCard({ event }: { event: EventSummary }) {
             View details <span aria-hidden="true">↗</span>
           </Link>
         </div>
-        <button className="button button-booking" type="button" disabled>
-          Booking opens in the next phase
-        </button>
+        {soldOut || started ? (
+          <button className="button button-booking" type="button" disabled>
+            {soldOut ? 'Sold out' : 'Event has started'}
+          </button>
+        ) : (
+          <Link className="button button-primary button-booking" to={`/events/${event.id}`}>
+            Book tickets
+          </Link>
+        )}
       </div>
     </article>
   )

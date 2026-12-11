@@ -38,6 +38,31 @@ export interface EventSummary {
   description?: string
 }
 
+export interface EventMutation {
+  event_code: string
+  name: string
+  venue: string
+  category: string
+  date_time: string
+  ticket_price: string
+  seats_available: number
+}
+
+export type BookingStatus = 'confirmed' | 'cancelled'
+
+export interface BookingSummary {
+  id: number
+  event_id: number
+  event_name: string
+  event_venue: string
+  event_date_time: string
+  tickets: number
+  unit_price: string
+  total_price: string
+  booked_at: string
+  status: BookingStatus
+}
+
 export interface EventPage {
   items: EventSummary[]
   page: number

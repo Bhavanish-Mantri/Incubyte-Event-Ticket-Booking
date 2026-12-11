@@ -21,8 +21,21 @@ export function AppLayout() {
                 <Link className="nav-link" to="/events">
                   Discover
                 </Link>
+                <Link className="nav-link" to="/bookings">
+                  My bookings
+                </Link>
                 <span className="nav-user">{user.name}</span>
-                {user.role === 'admin' && <span className="role-pill">Administrator</span>}
+                {user.role === 'admin' && (
+                  <>
+                    <Link className="nav-link" to="/admin/events">
+                      Manage events
+                    </Link>
+                    <Link className="button button-small" to="/admin/events/new">
+                      Add event
+                    </Link>
+                    <span className="role-pill">Administrator</span>
+                  </>
+                )}
                 <button className="button button-quiet" onClick={logout} type="button">
                   Sign out
                 </button>

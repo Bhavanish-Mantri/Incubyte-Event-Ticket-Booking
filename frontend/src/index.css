@@ -540,6 +540,27 @@ select:focus-visible {
   font-size: 0.74rem;
 }
 
+.button-booking:not(:disabled) {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--white);
+}
+
+.button-booking:not(:disabled):hover {
+  background: var(--green-dark);
+}
+
+.button-danger {
+  border-color: #edd0c7;
+  background: #fff5f1;
+  color: #984b37;
+}
+
+.button-danger:not(:disabled):hover {
+  border-color: #d7a99a;
+  background: #fbe9e3;
+}
+
 .pagination {
   margin-top: 28px;
   display: flex;
@@ -609,19 +630,6 @@ select:focus-visible {
   background: var(--mint);
   color: var(--green);
   font-size: 1.5rem;
-}
-
-.phase-note {
-  margin-top: 28px;
-  color: var(--muted);
-  font-size: 0.82rem;
-  text-align: center;
-}
-
-.phase-note a {
-  color: var(--green);
-  font-weight: 650;
-  text-decoration: none;
 }
 
 .detail-page {
@@ -761,6 +769,337 @@ select:focus-visible {
   margin: 5px 0 0;
   color: var(--muted);
   font-size: 0.8rem;
+}
+
+.booking-form,
+.booking-confirmation {
+  margin-top: 28px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fbfcf9;
+}
+
+.booking-form {
+  display: grid;
+  grid-template-columns: minmax(160px, 0.8fr) minmax(160px, 1fr);
+  align-items: end;
+  gap: 16px 24px;
+}
+
+.booking-form-heading {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.booking-form-heading h2,
+.booking-confirmation h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.55rem;
+  font-weight: 400;
+}
+
+.booking-form-heading p:last-child {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.booking-quantity {
+  max-width: 220px;
+}
+
+.booking-total {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.booking-total strong {
+  color: var(--green-dark);
+  font-size: 1.1rem;
+}
+
+.booking-form > .button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.booking-confirmation {
+  border-color: #cfe0d1;
+  background: #f3f8f2;
+}
+
+.booking-confirmation .eyebrow {
+  margin-top: 0;
+}
+
+.booking-confirmation p {
+  color: #43574a;
+  font-size: 0.88rem;
+}
+
+.booking-confirmation .text-link {
+  display: inline-block;
+  margin-top: 4px;
+}
+
+.bookings-page,
+.admin-page,
+.admin-form-page {
+  max-width: 1040px;
+}
+
+.booking-grid,
+.admin-event-list {
+  display: grid;
+  gap: 16px;
+}
+
+.booking-card,
+.booking-detail,
+.admin-event-card,
+.admin-form-card {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--white);
+  box-shadow: 0 12px 32px rgb(34 47 39 / 5%);
+}
+
+.booking-card-main,
+.booking-card-details,
+.booking-detail-heading,
+.admin-event-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.booking-card h2,
+.booking-detail h2,
+.admin-event-card h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.55rem;
+  font-weight: 400;
+}
+
+.booking-card .eyebrow,
+.admin-event-card .eyebrow {
+  margin: 0 0 8px;
+}
+
+.booking-meta {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.booking-card-details {
+  margin: 18px 0 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: #566157;
+  font-size: 0.85rem;
+}
+
+.booking-card-details span:last-child {
+  color: var(--green-dark);
+  font-weight: 700;
+}
+
+.status-badge {
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-confirmed {
+  background: #e8f3e8;
+  color: #2e6940;
+}
+
+.status-cancelled {
+  background: #f2eeee;
+  color: #6d6262;
+}
+
+.booking-detail-heading {
+  align-items: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.booking-detail-heading h1 {
+  margin: 0;
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 400;
+}
+
+.booking-detail > h2 {
+  margin-top: 24px;
+  font-size: 2rem;
+}
+
+.booking-detail-grid {
+  margin: 28px 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.booking-detail-grid div {
+  padding: 14px;
+  border-radius: 10px;
+  background: #f8f9f6;
+}
+
+.booking-detail-grid dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.booking-detail-grid dd {
+  margin: 6px 0 0;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  padding: 20px;
+  display: grid;
+  place-items: center;
+  background: rgb(25 38 29 / 48%);
+}
+
+.confirm-dialog {
+  width: min(460px, 100%);
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: 0 24px 70px rgb(0 0 0 / 20%);
+}
+
+.confirm-dialog h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.8rem;
+  font-weight: 400;
+}
+
+.confirm-dialog > p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.dialog-actions {
+  margin-top: 22px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.admin-page-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.admin-event-card {
+  display: grid;
+  gap: 18px;
+}
+
+.admin-event-inventory {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.admin-event-inventory strong {
+  color: var(--green-dark);
+  font-size: 1rem;
+}
+
+.admin-event-actions {
+  padding-top: 16px;
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.add-seats-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.add-seats-form .field {
+  width: 150px;
+}
+
+.add-seats-form .field span {
+  font-size: 0.72rem;
+}
+
+.add-seats-form .button {
+  min-height: 43px;
+  padding: 0 13px;
+  font-size: 0.78rem;
+}
+
+.add-seats-form .form-alert {
+  max-width: 220px;
+  margin: 0;
+}
+
+.admin-form-card {
+  max-width: 680px;
+}
+
+.event-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.event-form .form-alert,
+.event-form .notice-banner,
+.event-form .button,
+.event-form .field-hint {
+  grid-column: 1 / -1;
+}
+
+.field-hint {
+  margin: -10px 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
 }
 
 .auth-page {
@@ -923,15 +1262,31 @@ select:focus-visible {
   }
 
   .header-inner {
-    height: 66px;
+    min-height: 66px;
+    height: auto;
+    padding: 10px 0;
+    gap: 8px;
   }
 
   .main-nav {
-    gap: 10px;
+    max-width: 78%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 7px 10px;
   }
 
   .nav-user {
     display: none;
+  }
+
+  .main-nav .nav-link {
+    font-size: 0.75rem;
+  }
+
+  .main-nav .button-small {
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 0.72rem;
   }
 
   .page-wrap {
@@ -1046,6 +1401,78 @@ select:focus-visible {
 
   .detail-purchase .button {
     width: 100%;
+  }
+
+  .booking-form {
+    grid-template-columns: 1fr;
+    padding: 17px;
+  }
+
+  .booking-form-heading,
+  .booking-form > .button {
+    grid-column: 1;
+  }
+
+  .booking-form-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .booking-quantity {
+    max-width: none;
+  }
+
+  .booking-card,
+  .booking-detail,
+  .admin-event-card,
+  .admin-form-card {
+    padding: 18px;
+  }
+
+  .booking-detail-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .admin-page-intro {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-event-header {
+    flex-direction: column;
+  }
+
+  .admin-event-inventory {
+    align-items: flex-start;
+  }
+
+  .admin-event-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-event-actions > .button {
+    width: 100%;
+  }
+
+  .add-seats-form {
+    grid-column: 1 / -1;
+    align-items: flex-end;
+  }
+
+  .add-seats-form .field {
+    width: 100%;
+  }
+
+  .event-form {
+    grid-template-columns: 1fr;
+  }
+
+  .event-form .field,
+  .event-form .field-hint {
+    grid-column: 1;
   }
 
   .pagination {

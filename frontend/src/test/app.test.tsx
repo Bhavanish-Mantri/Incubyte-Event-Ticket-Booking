@@ -227,6 +227,7 @@ describe('event discovery', () => {
     })
     const view = renderApp('/events')
     expect(await screen.findByText('Loading events…')).toBeInTheDocument()
+    await waitFor(() => expect(resolveEvents).toBeDefined())
     resolveEvents(jsonResponse({ items: [], page: 1, page_size: 12, total: 0 }))
     expect(await screen.findByText(/There are no upcoming events right now/)).toBeInTheDocument()
     view.unmount()
@@ -253,7 +254,7 @@ describe('event discovery', () => {
     expect(await screen.findByRole('heading', { name: 'Evening Jazz' })).toBeInTheDocument()
     expect(screen.getByText('Riverside Hall')).toBeInTheDocument()
     expect(screen.getByText(/20 March 2027|March 20, 2027/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Booking opens in the next phase' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Book tickets' })).toBeEnabled()
   })
 
   it('shows admin identity only to admins', async () => {

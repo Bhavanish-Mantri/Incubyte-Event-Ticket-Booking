@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 
 import { EventCard } from '../components/EventCard'
 import { EmptyState, ErrorState, LoadingState } from '../components/Feedback'
@@ -256,9 +255,6 @@ export function EventsPage() {
           </>
         )}
       </section>
-      <p className="phase-note">
-        Ticket booking will be available soon. <Link to="/events">Keep exploring.</Link>
-      </p>
     </div>
   )
 }

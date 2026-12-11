@@ -1,18 +1,98 @@
 # Incubyte Event Ticket Booking System
 
-A full-stack event ticket booking application with a FastAPI/SQLAlchemy backend and a React, TypeScript, and Vite frontend. Authenticated users can discover upcoming events, book tickets, view their booking history, and cancel eligible bookings. Admins can manage events and inventory.
+Gather is a full-stack application for discovering upcoming events, booking tickets, managing bookings, and administering event inventory. It was built for the Incubyte event-ticket-booking assessment.
 
-## Requirements
+## Problem statement
 
-- Python 3.11 or newer
-- Node.js 20.19+ or 22.12+ (or a newer supported release) and npm
-- Windows PowerShell examples are shown below; equivalent commands can be used on other platforms.
+Event attendees need a straightforward way to find events and book tickets without overselling available inventory. Event administrators need to manage listings and seat availability while preserving booking history. The backend is authoritative for identity, authorization, inventory, prices, and booking state.
 
-## Local setup
+## Key features
 
-### Backend
+- Account registration, login, expiring JWT authentication, and logout.
+- Upcoming event discovery with name, venue, category, date, and price filters.
+- Event details, ticket quantity selection, server-calculated totals, and booking confirmation.
+- Booking history and detail views; owner-only cancellation with inventory restoration.
+- Admin event creation, editing, deletion where booking history permits, and seat additions.
+- Responsive React UI with loading, empty, validation, success, and error states.
+- Isolated SQLite test databases and tests for booking/cancellation integrity and concurrency.
 
-From the repository root, open a PowerShell terminal:
+## Technology stack
+
+- Backend: Python, FastAPI, Pydantic, SQLAlchemy 2.x, SQLite, PyJWT, Argon2 password hashing.
+- Frontend: React, TypeScript, Vite, Tailwind CSS, React Router.
+- Tests: pytest, Vitest, React Testing Library, and HTTPX/FastAPI TestClient.
+
+## Architecture
+
+The application is a layered monolith: the browser runs a React SPA; the SPA calls the FastAPI REST API with JSON and a bearer token; routers use services and SQLAlchemy models to access SQLite.
+
+- Backend routers, schemas, services, dependencies, and security utilities are under `backend/app/`.
+- The React application, API client, auth context, pages, and shared UI are under `frontend/src/`.
+- The application creates tables from SQLAlchemy metadata at startup and during admin bootstrap. Alembic migrations are not currently provided.
+
+See [System Architecture](docs/02_SYSTEM_ARCHITECTURE.md) and [API Specification](docs/04_API_SPECIFICATION.md) for further details.
+
+## Database design
+
+The database contains:
+
+- `users`: normalized unique email, Argon2 password hash, and `user`/`admin` role.
+- `events`: unique event code, UTC date/time, integer ticket-price paise, and non-negative available seats.
+- `bookings`: user/event foreign keys, positive ticket quantity, price snapshot, total, timestamp, and `confirmed`/`cancelled` status.
+
+Booking and cancellation update inventory and booking state atomically. Money is stored and calculated as integer paise; API prices are decimal rupee strings. `seats_available` represents current unbooked inventory. Event history is retained by rejecting deletion when bookings exist.
+
+See [Database Design](docs/03_DATABASE_DESIGN.md).
+
+## Project structure
+
+```text
+backend/
+  app/
+    dependencies/  routers/  services/  utils/
+    cli.py  config.py  database.py  main.py  models.py  schemas.py
+  tests/
+frontend/
+  src/
+    auth/  components/  pages/  services/  test/  types/
+docs/                 Assessment requirements and implementation specifications
+prompts/              Required AI conversation exports (currently outstanding)
+reference/            Supplied assessment document
+screenshots/          Genuine screenshots of the running application
+TEST_REPORT.md        Final automated and manual verification results
+```
+
+## Prerequisites
+
+- Python 3.11 or newer.
+- Node.js 20.19+ or 22.12+ and npm.
+- PowerShell commands below are written for Windows. Use equivalent commands on other operating systems.
+
+## Environment configuration
+
+The root `.env.example` is the backend template. It contains placeholders, not usable production secrets. The frontend template is `frontend/.env.example`; `VITE_API_BASE_URL` is a public API URL, not a secret.
+
+Backend settings:
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | SQLAlchemy database URL; the default SQLite file is relative to `backend/`. |
+| `JWT_SECRET_KEY` | Signing key. Replace the placeholder with a random value of at least 32 characters. |
+| `JWT_ALGORITHM` | JWT signing algorithm; default is `HS256`. |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Positive access-token lifetime; default is 60 minutes. |
+| `FRONTEND_ORIGIN` | The single allowed browser origin for CORS; default is `http://localhost:5173`. |
+
+Generate a signing key locally:
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Never commit `.env`, `.env.local`, credentials, or database files. Keep the configured frontend origin aligned with the actual Vite origin.
+
+## Backend setup, database initialization, and admin bootstrap
+
+From the repository root:
 
 ```powershell
 Set-Location .\backend
@@ -22,30 +102,25 @@ python -m venv .venv
 Copy-Item ..\.env.example .env
 ```
 
-Edit `backend\.env` before starting the application:
+Edit `backend\.env` and set a private `JWT_SECRET_KEY` before starting the API. The default `DATABASE_URL` creates `backend\event_booking.db` when the backend starts.
 
-- Set `JWT_SECRET_KEY` to a unique random value. Generate one with:
-  `.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"`
-- Set `DATABASE_URL` to the desired persistent database. The example uses `sqlite:///./event_booking.db`, resolved relative to the `backend` directory.
-- Keep `FRONTEND_ORIGIN` aligned with the URL serving the frontend (the default Vite URL is `http://localhost:5173`).
-
-Create the initial admin account. The CLI prompts for the password twice and does not provide a default credential:
+Create the first administrator. The CLI asks for a password and confirmation; it does not have a default password:
 
 ```powershell
 .\.venv\Scripts\python.exe -m app.cli create-admin --email admin@example.com --name "Administrator"
 ```
 
-This command initializes the database schema if needed. Start the API in the same `backend` directory:
+The CLI initializes the schema if needed and creates or promotes the supplied account. Start the API from the same `backend/` directory:
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
-The API is available at `http://localhost:8000`; interactive API documentation is at `http://localhost:8000/docs`.
+The API is at `http://localhost:8000`; development OpenAPI documentation is at `http://localhost:8000/docs`; health check is `http://localhost:8000/health`.
 
-### Frontend
+## Frontend setup and run
 
-In a second PowerShell terminal from the repository root:
+In a second terminal from the repository root:
 
 ```powershell
 Set-Location .\frontend
@@ -54,21 +129,40 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-The frontend is available at `http://localhost:5173`. Its `VITE_API_BASE_URL` setting points to the backend API. If you use a different frontend port, update both `FRONTEND_ORIGIN` in `backend\.env` and the Vite URL before restarting the services.
+Vite serves the frontend at `http://localhost:5173`. The default `VITE_API_BASE_URL` points to `http://localhost:8000/api`. If either service uses a different origin, update the frontend URL and backend `FRONTEND_ORIGIN`.
 
-### Environment and data safety
+## API endpoint overview
 
-The committed `.env.example` contains placeholders only. Do not commit `.env`, `.env.local`, JWT secrets, or local database files. The default development database is persistent; back it up before changing or removing it. Tests use isolated SQLite databases.
+Protected endpoints require `Authorization: Bearer <access_token>`. Event reads and booking actions require an authenticated account; event mutations require an administrator.
 
-## Verification commands
+| Method | Path | Access |
+|---|---|---|
+| `POST` | `/api/auth/register` | Public |
+| `POST` | `/api/auth/login` | Public |
+| `GET` | `/api/auth/me` | Authenticated |
+| `GET` | `/api/events` | Authenticated; upcoming events |
+| `GET` | `/api/events/search` | Authenticated; combinable filters and pagination |
+| `GET` | `/api/events/{event_id}` | Authenticated |
+| `POST` | `/api/events` | Admin |
+| `PUT` / `DELETE` | `/api/events/{event_id}` | Admin |
+| `POST` | `/api/events/{event_id}/add-seats` | Admin |
+| `POST` | `/api/events/{event_id}/book` | Authenticated |
+| `GET` | `/api/bookings/me` | Authenticated; own bookings |
+| `GET` | `/api/bookings/{booking_id}` | Booking owner |
+| `POST` | `/api/bookings/{booking_id}/cancel` | Booking owner |
+| `GET` | `/health` | Public |
 
-Run backend commands from `backend`:
+See [API Specification](docs/04_API_SPECIFICATION.md) and `/docs` for request/response details.
+
+## Tests and verification
+
+From `backend/`:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q
+pytest -q
 ```
 
-Run frontend commands from `frontend`:
+From `frontend/`:
 
 ```powershell
 npm run test -- --reporter=dot
@@ -76,24 +170,51 @@ npm run lint
 npm run build
 ```
 
-## Verification report — 2026-12-11
+The latest recorded command output, test counts, warnings, security checks, and manual smoke-test scope are in [TEST_REPORT.md](TEST_REPORT.md).
 
-- Backend: `pytest -q` — 59 passed; one Starlette/AnyIO deprecation warning.
-- Frontend: `npm run test -- --reporter=dot` — 28 passed; `npm run lint` — passed; `npm run build` — passed.
-- Dependency check: `npm audit` — zero known frontend dependency vulnerabilities reported.
-- Manual end-to-end smoke: registration/login, event search/filter/detail, booking, booking history/detail, cancellation, repeat-cancellation rejection, inventory changes, admin event create/update/add-seats, and deletion conflict/success were exercised against a local API and a fresh temporary SQLite database.
+## Security considerations
+
+- Passwords use Argon2 hashing; registration cannot assign an admin role.
+- JWTs are signed with an environment-configured key, have an expiry, and are validated on protected requests.
+- Backend dependencies enforce admin permissions and booking ownership.
+- Pydantic schemas validate and normalize inputs; ORM queries are parameterized.
+- CORS allows the configured frontend origin. Use HTTPS and a strong secret in any deployed environment.
+- The frontend stores the access token in `sessionStorage` and removes it on logout or an unauthorized response. JavaScript running in the origin can access this token; a cross-site scripting flaw would therefore be a residual risk.
+- No confirmed vulnerability was identified in the reviewed scope. The Python dependency advisory scan remains outstanding because `pip-audit` was unavailable; see [TEST_REPORT.md](TEST_REPORT.md).
 
 ## Known limitations
 
-- The event listing and search APIs return upcoming events only.
+- Event list/search endpoints return upcoming events only.
 - Event descriptions are not included in the current event API response.
-- SQLite is suitable for this assessment and local use; its write-locking behavior limits high-throughput concurrent writes and does not provide distributed concurrency guarantees.
-- Booking totals are records only. Payment processing, refunds, QR tickets, and email/SMS notifications are out of scope.
+- SQLite write locking limits concurrent write throughput and does not provide distributed concurrency guarantees.
+- There is no payment processing, refund handling, QR ticket, or email/SMS notification functionality.
+- Schema creation uses SQLAlchemy metadata; there is no migration framework yet.
+- Complete, unedited AI conversation exports are a mandatory submission item and are not available in this workspace. The submission is not ready until the exports are added; see [prompts/README.md](prompts/README.md).
+
+## Screenshots
+
+These are genuine screenshots captured from the running application with synthetic test accounts and events. During full-page capture only, the sticky header was placed in normal document flow to prevent it obscuring page content; application data and page content were not altered.
+
+| Screen | Evidence |
+|---|---|
+| Registration | [01-registration-page.png](screenshots/01-registration-page.png) |
+| Login | [02-login-page.png](screenshots/02-login-page.png) |
+| Event listing | [03-event-listing.png](screenshots/03-event-listing.png) |
+| Event search and filter | [04-event-search-filter.png](screenshots/04-event-search-filter.png) |
+| Event details | [05-event-details.png](screenshots/05-event-details.png) |
+| Ticket quantity and total | [06-booking-quantity.png](screenshots/06-booking-quantity.png) |
+| Booking confirmation; inventory decreased | [07-booking-confirmation.png](screenshots/07-booking-confirmation.png) |
+| My Bookings | [08-my-bookings.png](screenshots/08-my-bookings.png) |
+| Booking details | [08a-booking-details.png](screenshots/08a-booking-details.png) |
+| Cancellation confirmation | [09-booking-cancellation.png](screenshots/09-booking-cancellation.png) |
+| Cancelled booking | [10-booking-cancelled.png](screenshots/10-booking-cancelled.png) |
+| Admin event management | [11-admin-event-management.png](screenshots/11-admin-event-management.png) |
+| Event creation | [12-admin-event-creation.png](screenshots/12-admin-event-creation.png) |
+| Event editing | [13-admin-event-editing.png](screenshots/13-admin-event-editing.png) |
+| Inventory restored | [14-inventory-restored.png](screenshots/14-inventory-restored.png) |
 
 ## My AI Usage
 
-GitHub Copilot (Copilot SDK in VS Code) was used during this assessment to help implement application features and tests, investigate test failures, and review integration and security concerns. AI-generated changes were checked against the project specifications and exercised with automated tests and local end-to-end workflows. AI assistance accelerated implementation and review, but it did not replace validating behavior against the actual API or checking test output; generated suggestions still required scrutiny for correctness and security.
+GitHub Copilot (Copilot SDK in VS Code) assisted with implementation across the backend and frontend, writing and refining tests, debugging integration and test failures, reviewing security-sensitive behavior, and preparing final documentation. Generated code and suggestions were reviewed against the supplied requirements, tested with automated suites, and exercised through local workflows. Implementation decisions were checked against actual API behavior and test output; the work was not authored independently without AI assistance.
 
-## Assessment artifacts
-
-The original assessment also requests genuine application screenshots and complete, unedited AI conversation exports under `prompts/`. These artifacts should be added before submission; summaries or placeholder files are not substitutes for complete exports.
+The assessment requires complete, unedited conversation exports for every AI session. They could not be retrieved from the available environment. No summaries are presented as exports. Follow the manual recovery instructions in [prompts/README.md](prompts/README.md) before submission.

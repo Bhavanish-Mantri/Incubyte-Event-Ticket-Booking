@@ -1,7 +1,8 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Literal
 
+from pydantic import model_validator
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -82,7 +83,14 @@ class EventCreate(BaseModel):
     category: str = Field(min_length=1, max_length=50)
     date_time: datetime
     ticket_price: Decimal = Field(ge=Decimal("0"))
-    seats_available: int = Field(ge=0)
+    seats_available: StrictInt = Field(ge=0)
+
+    @field_validator("date_time")
+    @classmethod
+    def normalize_date_time(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("Date and time must include a timezone")
+        return value.astimezone(UTC)
 
     @field_validator("event_code")
     @classmethod
@@ -135,10 +143,90 @@ class EventResponse(BaseModel):
     ticket_price_paise: int = Field(exclude=True)
     seats_available: int
 
+    @field_validator("date_time", mode="before")
+    @classmethod
+    def ensure_utc_date_time(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            return value.replace(tzinfo=UTC)
+        return value.astimezone(UTC)
+
     @computed_field
     @property
     def ticket_price(self) -> str:
         return f"{self.ticket_price_paise // 100}.{self.ticket_price_paise % 100:02d}"
+
+
+class EventListResponse(BaseModel):
+    items: list[EventResponse]
+    page: int
+    page_size: int
+    total: int
+
+
+class EventSearchQuery(BaseModel):
+    name: str | None = Field(default=None, max_length=200)
+    venue: str | None = Field(default=None, max_length=200)
+    category: str | None = Field(default=None, max_length=50)
+    from_datetime: datetime | None = None
+    to_datetime: datetime | None = None
+    min_price: Decimal | None = Field(default=None, ge=Decimal("0"))
+    max_price: Decimal | None = Field(default=None, ge=Decimal("0"))
+    page: int = Field(default=1, ge=1)
+    page_size: int = Field(default=20, ge=1, le=100)
+
+    @field_validator("name", "venue")
+    @classmethod
+    def normalize_search_text(cls, value: str | None) -> str | None:
+        return value.strip() if value is not None else None
+
+    @field_validator("category")
+    @classmethod
+    def normalize_search_category(cls, value: str | None) -> str | None:
+        return value.strip().lower() if value is not None else None
+
+    @field_validator("from_datetime", "to_datetime")
+    @classmethod
+    def normalize_search_datetime(cls, value: datetime | None) -> datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("Date and time must include a timezone")
+        return value.astimezone(UTC)
+
+    @field_validator("min_price", "max_price")
+    @classmethod
+    def validate_search_price_precision(cls, value: Decimal | None) -> Decimal | None:
+        if value is not None:
+            decimal_to_paise(value)
+        return value
+
+    @model_validator(mode="after")
+    def validate_ranges(self) -> "EventSearchQuery":
+        if (
+            self.from_datetime is not None
+            and self.to_datetime is not None
+            and self.from_datetime > self.to_datetime
+        ):
+            raise ValueError("from_datetime must not be after to_datetime")
+        if (
+            self.min_price is not None
+            and self.max_price is not None
+            and self.min_price > self.max_price
+        ):
+            raise ValueError("min_price must not exceed max_price")
+        return self
+
+    @property
+    def min_price_paise(self) -> int | None:
+        return decimal_to_paise(self.min_price) if self.min_price is not None else None
+
+    @property
+    def max_price_paise(self) -> int | None:
+        return decimal_to_paise(self.max_price) if self.max_price is not None else None
+
+
+class AddSeatsRequest(BaseModel):
+    seats: StrictInt = Field(ge=1)
 
 
 class BookingCreate(BaseModel):

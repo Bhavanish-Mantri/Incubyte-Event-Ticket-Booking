@@ -7,6 +7,7 @@ from app.config import get_settings
 from app.database import engine
 from app.models import Base
 from app.routers.auth import router as auth_router
+from app.routers.events import router as events_router
 
 
 settings = get_settings()
@@ -26,6 +27,7 @@ app.add_middleware(
 
 Base.metadata.create_all(bind=engine)
 app.include_router(auth_router, prefix="/api")
+app.include_router(events_router, prefix="/api")
 
 
 @app.exception_handler(HTTPException)

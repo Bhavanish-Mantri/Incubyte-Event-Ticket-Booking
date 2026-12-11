@@ -1,4 +1,7 @@
+import os
 from collections.abc import Iterator
+
+os.environ["DATABASE_URL"] = "sqlite://"
 
 import pytest
 from fastapi.testclient import TestClient

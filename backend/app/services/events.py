@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 
 from fastapi import HTTPException, status
-from sqlalchemy import func
+from sqlalchemy import func, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -138,8 +138,14 @@ def delete_event(db: Session, event_id: int) -> None:
 
 
 def add_event_seats(db: Session, event_id: int, seats: int) -> Event:
-    event = get_event(db, event_id)
-    event.seats_available += seats
+    result = db.execute(
+        update(Event)
+        .where(Event.id == event_id)
+        .values(seats_available=Event.seats_available + seats)
+        .execution_options(synchronize_session=False)
+    )
+    if result.rowcount != 1:
+        db.rollback()
+        raise _event_not_found()
     db.commit()
-    db.refresh(event)
-    return event
+    return get_event(db, event_id)

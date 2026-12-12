@@ -26,8 +26,17 @@ def _event_code_conflict() -> HTTPException:
     )
 
 
-def _raise_if_duplicate_code(error: IntegrityError) -> None:
-    if "events.event_code" in str(error.orig):
+def _raise_if_duplicate_code(
+    db: Session,
+    error: IntegrityError,
+    event_code: str,
+    *,
+    exclude_event_id: int | None = None,
+) -> None:
+    query = db.query(Event.id).filter(Event.event_code == event_code)
+    if exclude_event_id is not None:
+        query = query.filter(Event.id != exclude_event_id)
+    if query.first() is not None:
         raise _event_code_conflict() from error
     raise error
 
@@ -50,7 +59,7 @@ def create_event(db: Session, payload: EventCreate) -> Event:
         db.commit()
     except IntegrityError as error:
         db.rollback()
-        _raise_if_duplicate_code(error)
+        _raise_if_duplicate_code(db, error, payload.event_code)
     db.refresh(event)
     return event
 
@@ -105,7 +114,12 @@ def update_event(db: Session, event_id: int, payload: EventUpdate) -> Event:
         db.commit()
     except IntegrityError as error:
         db.rollback()
-        _raise_if_duplicate_code(error)
+        _raise_if_duplicate_code(
+            db,
+            error,
+            payload.event_code,
+            exclude_event_id=event_id,
+        )
     db.refresh(event)
     return event
 

@@ -57,12 +57,45 @@ async def handle_http_exception(_request: Request, exc: HTTPException) -> JSONRe
 @app.exception_handler(RequestValidationError)
 async def handle_validation_exception(
     _request: Request,
-    _exc: RequestValidationError,
+    exc: RequestValidationError,
 ) -> JSONResponse:
+    details = []
+    for error in exc.errors():
+        location = error.get("loc", ())
+        field = ".".join(
+            str(part)
+            for part in location
+            if part not in {"body", "query", "path", "header", "cookie"}
+        ) or "request"
+        error_type = error.get("type")
+        context = error.get("ctx") or {}
+
+        if error_type == "missing":
+            reason = "is required."
+        elif error_type == "greater_than_equal":
+            reason = f"must be greater than or equal to {context.get('ge')}."
+        elif error_type == "greater_than":
+            reason = f"must be greater than {context.get('gt')}."
+        elif error_type == "less_than_equal":
+            reason = f"must be less than or equal to {context.get('le')}."
+        elif error_type == "less_than":
+            reason = f"must be less than {context.get('lt')}."
+        elif error_type in {"int_type", "int_parsing"}:
+            reason = "must be an integer."
+        elif error_type == "value_error":
+            reason = error.get("msg", "is invalid.").removeprefix("Value error, ")
+        elif error_type in {"datetime_type", "datetime_parsing"}:
+            reason = "must be a valid date and time."
+        elif error_type == "decimal_parsing":
+            reason = "must be a valid decimal number."
+        else:
+            reason = "is invalid."
+        details.append(f"{field}: {reason}")
+
     return JSONResponse(
         status_code=422,
         content={
-            "detail": "Request validation failed.",
+            "detail": "; ".join(details) or "Request validation failed.",
             "code": "VALIDATION_ERROR",
         },
     )

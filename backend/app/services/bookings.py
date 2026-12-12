@@ -63,7 +63,7 @@ def book_event(
         if result.rowcount != 1:
             raise _business_error(
                 409,
-                "There are not enough seats available.",
+                "The requested ticket quantity exceeds available seats.",
                 "INSUFFICIENT_SEATS",
             )
 

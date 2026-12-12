@@ -1,26 +1,27 @@
 # Final Verification Report
 
-## Latest follow-up verification
+## Pre-submission verification
 
-**Run date:** 2026-12-13 (local time, UTC+05:30)
-**Starting revision:** `ada2f254fb9fa58b8feec27035a21c17711106b7`
-**Verified changes:** Tailwind UI migration, pinned coverage tooling, and related documentation updates.
-**Environment:** Windows, Python 3.13.2, pytest 9.2.0, pytest-cov 7.1.0, coverage.py 7.18.0, Node.js v24.16.0, npm 11.13.0, Vite 8.4.2.
+- **Run date:** 2026-12-13
+- **HEAD at verification:** `291857fbfa1a7c3e7cb838bcf2f73a2546de684a`
+- **Branch state at verification:** `master`, 16 commits ahead of `origin/master`; working tree clean.
+- **Environment:** Windows, Python 3.13.2, Node.js v24.16.0, npm 11.13.0, Vite 8.4.2.
 
 | Area | Command | Actual result |
 |---|---|---|
-| Backend dependency setup | From `backend/`: `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` | **PASS** — all pinned backend requirements resolved; added `pytest-cov==7.1.0` (which installed `coverage==7.18.0`). |
-| Backend tests and coverage | From `backend/`: `.\.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing -q` | **PASS** — 69 passed, 0 failed; **92%** total application coverage (731 statements, 57 missed); 3 warnings. |
-| Backend dependency audit | From `backend/`: `.\.venv\Scripts\python.exe -m pip_audit` | **PASS** — no known vulnerabilities found. |
-| Frontend tests | `cd frontend; npm test` | **PASS** — 2 test files, 28 tests passed. |
-| Frontend lint | `cd frontend; npm run lint` | **PASS** — oxlint exited successfully with no diagnostics. |
-| Production build | `cd frontend; npm run build` | **PASS** — TypeScript and Vite succeeded; 43 modules transformed. |
-| Frontend dependency audit | From `frontend/`: `npm audit --json` | **PASS** — 0 info, low, moderate, high, or critical advisories. |
-| Browser smoke | Temporary local API/UI; registration/login, event discovery/detail/booking, My Bookings/detail, and admin management/edit form | **PASS** — flows loaded; no console errors or horizontal overflow at 375–390px mobile and 1280px desktop widths. The synthetic account, seeded event, and temporary SQLite database were removed afterward. |
+| Fresh frontend install | From `frontend/`: `npm ci` | **PASS** — 117 packages added; 124 packages audited; 0 vulnerabilities. |
+| Frontend tests | From `frontend/`: `npm test` | **PASS** — 2 test files, 28 tests passed. |
+| Frontend lint | From `frontend/`: `npm run lint` | **PASS** — oxlint exited successfully with no diagnostics. |
+| Production build | From `frontend/`: `npm run build` | **PASS** — TypeScript and Vite succeeded; 43 modules transformed. |
+| Fresh backend environment | From `backend/`: `python -m venv .venv-pre-submit-check`, then `.venv-pre-submit-check\Scripts\python.exe -m pip install --upgrade pip` and `.venv-pre-submit-check\Scripts\python.exe -m pip install -r requirements.txt` | **PASS** — fresh environment created and project requirements installed successfully. |
+| Backend tests | From `backend/`: `.venv-pre-submit-check\Scripts\python.exe -m pytest -q` | **PASS** — 69 passed, 0 failed; one existing Starlette/HTTPX deprecation warning. |
+| README setup and links | Reviewed documented setup commands and local Markdown links | **PASS** — setup instructions and local links resolve. |
+| Environment and tracked-file hygiene | Reviewed environment templates and tracked files for secrets and generated/local artifacts | **PASS** — templates contain placeholders; no tracked secrets or generated artifacts found. |
+| Diff and worktree | `git diff --check`; checked status at verification | **PASS** — no whitespace errors; working tree was clean at verification. |
 
-The backend warnings include the existing Starlette/HTTPX TestClient deprecation and SQLite connection `ResourceWarning`s from model tests. They did not fail the suite. Coverage is measured for `backend/app`; it is not a frontend coverage figure. The frontend test, lint, and build results were collected after the UI changes listed above.
+The backend warning was the existing Starlette/HTTPX TestClient deprecation; it did not fail the suite. The temporary fresh Python environment was removed after testing. Complete historical AI conversation exports remain **NOT DONE**; the prompt extracts are not complete exports.
 
-The regression tests and their corresponding backend fixes are already separate commits on `master`. No push was made as part of this verification.
+No push was made as part of this verification.
 
 ### Test-first fix commit pairs
 
@@ -34,7 +35,7 @@ The regression tests and their corresponding backend fixes are already separate 
 
 Each regression-test commit precedes its implementation commit on `master`. The individual red-run console transcripts are not stored as separate repository artifacts; this table records the tested sequence and observed failure modes without presenting a transcript as retained evidence.
 
-## Previous verification record
+## Earlier follow-up verification (2026-12-13)
 
 **Run date:** 2026-12-12 (local time, UTC+05:30)
 **Application revision tested:** `b087c92` (`fix: update vulnerable backend dependencies`)

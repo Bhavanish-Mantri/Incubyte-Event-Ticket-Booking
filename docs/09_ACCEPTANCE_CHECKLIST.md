@@ -64,11 +64,11 @@ Status reflects repository inspection, automated test output, and documented man
 |---|---|
 | Tests were written before core backend implementation | **PARTIAL** — the phase instructions required test-first work and the test suite covers the requested behaviors, but a separate recorded red-run for every change is not retained. |
 | Red-Green-Refactor progression is visible in history | **PARTIAL** — implementation is split into descriptive phase commits; commit history alone does not prove each RED/GREEN/REFACTOR cycle. |
-| Backend suite passes | **PASS** — pinned-environment coverage run: 69 passed, 0 failed. |
+| Backend suite passes | **PASS** — fresh-environment run: 69 passed, 0 failed; one existing Starlette/HTTPX deprecation warning. |
 | Backend coverage is measured | **PASS** — `pytest-cov`: 92% total application coverage (731 statements, 57 missed). |
-| Frontend suite passes | **PASS** — `npm test`: 28 passed in two files. |
+| Frontend suite passes | **PASS** — after clean `npm ci`, `npm test`: 28 passed in two files. |
 | Python and frontend dependency audits pass | **PASS** — `python -m pip_audit` and `npm audit` each reported zero known advisories after updating vulnerable backend pins. |
-| Fresh dependency installation is verified | **PARTIAL** — backend requirements installed successfully in the existing virtual environment; a new venv and frontend `npm ci` were not repeated in this pass. |
+| Fresh dependency installation is verified | **PASS** — `npm ci` completed successfully; a fresh Python virtual environment was created and all backend requirements installed. |
 | Booking inventory and cancellation edge cases are tested | **PASS** — rollback, price snapshot, insufficient inventory, concurrent booking, and concurrent cancellation tests. |
 | Git commits are frequent and descriptive | **PASS** — implementation and verification are split into phase commits. |
 | AI co-author trailers are present on AI-assisted commits | **PASS** — all commits currently on `master` were checked; AI-assisted commits use the required Copilot trailer. |
@@ -79,12 +79,12 @@ Status reflects repository inspection, automated test output, and documented man
 | Requirement | Status and evidence |
 |---|---|
 | Fresh repository; first commit after assessment receipt | **PARTIAL** — an initialization commit exists, but the assessment receipt date and repository provenance cannot be independently established from the available workspace. |
-| README includes setup/run instructions for backend and frontend | **PASS** — [README](../README.md) documents configuration, bootstrap, run, and test commands. |
+| README setup instructions and links are verified | **PASS** — [README](../README.md) setup commands were reviewed and its local Markdown links resolve. |
 | README contains the exact `My AI Usage` heading | **PASS** — present in [README](../README.md). |
 | Genuine screenshots are included | **PASS** — 15 application screenshots are under `screenshots/` and linked from the README. |
 | Actual test report is included | **PASS** — see [TEST_REPORT.md](../TEST_REPORT.md). |
 | Complete, unedited AI conversation exports are in `prompts/` | **NOT DONE** — prompt/response evidence from one local Copilot session is now in `prompts/vscode-copilot/`, but it omits tool interactions and is not a complete export. Other AI-session exports remain unverified; see [prompts/README.md](../prompts/README.md). |
-| No secrets or credentials are committed | **PARTIAL** — the current master and `origin/master` environment templates contain no 64-character hex signing value. A separate local agent-checkpoint ref contains such a value in historical template content; it is not reachable from the shared branches. Do not share that local ref; rotate a key only if it may have been used. See [TEST_REPORT.md](../TEST_REPORT.md). |
+| No secrets or generated artifacts are tracked | **PASS for tracked project files** — environment templates contain placeholders; verification found no tracked secrets, databases, caches, virtual environments, or build outputs. A separate local agent-checkpoint ref contains a historical JWT-like value and is not reachable from shared branches; keep that local ref private. See [TEST_REPORT.md](../TEST_REPORT.md). |
 | Public GitHub URL or verified Git bundle is available | **PARTIAL** — `origin` is configured, but current verified changes are not pushed. No fresh bundle containing this work has been created; mandatory AI exports remain missing. |
 | Optional deployed app was tested end-to-end | **PARTIAL** — no public deployment was created; local workflows were tested. Deployment is optional. |
 

@@ -95,12 +95,14 @@ export function EventsPage() {
   const totalPages = results ? Math.ceil(results.total / results.page_size) : 0
 
   return (
-    <div className="page-wrap">
-      <section className="page-intro">
+    <div className="mx-auto w-[calc(100%-48px)] max-w-[1180px] pt-14 max-[680px]:w-[calc(100%-32px)] max-[680px]:max-w-[560px] max-[680px]:pt-8">
+      <section className="relative flex min-h-[235px] items-center justify-between max-[680px]:min-h-0 max-[680px]:py-[23px] max-[680px]:pb-8">
         <div>
           <p className="eyebrow">Your next story starts here</p>
-          <h1>Find your next moment.</h1>
-          <p className="intro-copy">
+          <h1 className="m-0 max-w-[650px] font-serif text-[clamp(2.7rem,5vw,4.65rem)] font-normal leading-[0.99] tracking-[-0.06em] text-ink max-[680px]:text-5xl">
+            Find your next moment.
+          </h1>
+          <p className="mt-[18px] max-w-[580px] text-base leading-[1.65] text-muted max-[680px]:max-w-[400px] max-[680px]:text-[0.93rem]">
             A handpicked window into the concerts, conversations, and gatherings ahead.
           </p>
         </div>
@@ -111,9 +113,9 @@ export function EventsPage() {
         </div>
       </section>
 
-      <section className="filter-panel" aria-label="Search events">
-        <form className="filter-form" onSubmit={applyFilters}>
-          <label className="field">
+      <section className="rounded-2xl border border-[#e8e9e3] bg-white p-6 shadow-[0_8px_26px_rgb(34_47_39_/_4%)] max-[680px]:p-4" aria-label="Search events">
+        <form className="grid grid-cols-4 items-end gap-4 max-[900px]:grid-cols-2 max-[680px]:gap-3" onSubmit={applyFilters}>
+          <label className="field max-[680px]:col-span-2">
             <span>Event name</span>
             <input
               type="search"
@@ -122,7 +124,7 @@ export function EventsPage() {
               placeholder="Try live music"
             />
           </label>
-          <label className="field">
+          <label className="field max-[680px]:col-span-2">
             <span>Venue</span>
             <input
               type="search"
@@ -182,7 +184,7 @@ export function EventsPage() {
               placeholder="₹"
             />
           </label>
-          <div className="filter-actions">
+          <div className="flex items-center gap-2 max-[680px]:col-span-2 max-[680px]:grid max-[680px]:grid-cols-[1fr_auto]">
             <button className="button button-primary" type="submit">
               Apply filters
             </button>
@@ -193,14 +195,16 @@ export function EventsPage() {
         </form>
       </section>
 
-      <section className="results-section" aria-labelledby="results-heading">
-        <div className="section-heading">
+      <section className="pt-[55px] max-[680px]:pt-[38px]" aria-labelledby="results-heading">
+        <div className="mb-[22px] flex items-end justify-between">
           <div>
-            <p className="eyebrow">Explore what’s ahead</p>
-            <h2 id="results-heading">Upcoming events</h2>
+            <p className="eyebrow mb-[7px]">Explore what’s ahead</p>
+            <h2 id="results-heading" className="m-0 font-serif text-[2rem] font-normal tracking-[-0.04em] text-ink">
+              Upcoming events
+            </h2>
           </div>
           {results && !loading && (
-            <span className="result-count">
+            <span className="pb-1 text-[0.85rem] text-muted">
               {results.total} {results.total === 1 ? 'event' : 'events'}
             </span>
           )}
@@ -222,13 +226,13 @@ export function EventsPage() {
         )}
         {!loading && !error && results && results.items.length > 0 && (
           <>
-            <div className="event-grid">
+            <div className="grid grid-cols-3 gap-5 max-[900px]:grid-cols-2 max-[680px]:grid-cols-1">
               {results.items.map((event) => <EventCard event={event} key={event.id} />)}
             </div>
             {totalPages > 1 && (
-              <nav className="pagination" aria-label="Event pages">
+              <nav className="mt-7 flex items-center justify-center gap-[18px] text-[0.85rem] text-muted max-[680px]:gap-2 max-[680px]:text-[0.76rem]" aria-label="Event pages">
                 <button
-                  className="button button-secondary"
+                  className="button button-secondary max-[680px]:min-h-[38px] max-[680px]:px-[11px]"
                   disabled={page <= 1}
                   onClick={() => {
                     setLoading(true)
@@ -240,7 +244,7 @@ export function EventsPage() {
                 </button>
                 <span>Page {page} of {totalPages}</span>
                 <button
-                  className="button button-secondary"
+                  className="button button-secondary max-[680px]:min-h-[38px] max-[680px]:px-[11px]"
                   disabled={page >= totalPages}
                   onClick={() => {
                     setLoading(true)

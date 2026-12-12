@@ -64,24 +64,28 @@ export function AdminEventFormPage({ eventId }: { eventId?: string }) {
   }
 
   return (
-    <div className="page-wrap admin-form-page">
-      <Link className="back-link" to="/admin/events">← Back to event management</Link>
+    <div className="mx-auto w-[calc(100%-48px)] max-w-[1040px] pt-14 max-[680px]:w-[calc(100%-32px)] max-[680px]:max-w-[560px] max-[680px]:pt-8">
+      <Link className="mb-5 inline-block text-[0.79rem] font-bold text-gather no-underline hover:text-gather-dark" to="/admin/events">
+        ← Back to event management
+      </Link>
       {loading && <LoadingState label="Loading event…" />}
       {!loading && error && <ErrorState message={error} onRetry={retryLoading} />}
       {!loading && (!eventId || event) && (
         <>
-          <section className="page-intro">
+          <section className="flex min-h-[235px] items-center justify-between max-[680px]:min-h-0 max-[680px]:py-[23px] max-[680px]:pb-8">
             <div>
               <p className="eyebrow">Admin workspace</p>
-              <h1>{eventId ? 'Edit event' : 'Create event'}</h1>
-              <p className="intro-copy">
+              <h1 className="m-0 max-w-[650px] font-serif text-[clamp(2.7rem,5vw,4.65rem)] font-normal leading-[0.99] tracking-[-0.06em] text-ink max-[680px]:text-5xl">
+                {eventId ? 'Edit event' : 'Create event'}
+              </h1>
+              <p className="mt-[18px] max-w-[580px] text-base leading-[1.65] text-muted max-[680px]:max-w-[400px] max-[680px]:text-[0.93rem]">
                 {eventId
                   ? 'Update the event details shown to attendees.'
                   : 'Add a gathering for people to discover and book.'}
               </p>
             </div>
           </section>
-          <div className="admin-form-card">
+          <div className="max-w-[680px] rounded-[15px] border border-line bg-white p-6 shadow-[0_12px_32px_rgb(34_47_39_/_5%)] max-[680px]:p-[18px]">
             <EventForm
               initialEvent={event ?? undefined}
               submitLabel={eventId ? 'Save event' : 'Create event'}

@@ -95,9 +95,12 @@ export function EventForm({
   }
 
   return (
-    <form className="form-stack event-form" onSubmit={submit}>
-      {error && <p className="form-alert" role="alert">{error}</p>}
-      {success && <p className="notice-banner" role="status">{success}</p>}
+    <form
+      className="grid grid-cols-2 gap-[18px] max-[680px]:grid-cols-1 [&>.button]:col-span-full [&>.button]:justify-self-start"
+      onSubmit={submit}
+    >
+      {error && <p className="col-span-full mb-0 rounded-[9px] border border-[#f0cfc4] bg-[#fff5f1] px-[13px] py-[11px] text-[0.82rem] text-[#984b37]" role="alert">{error}</p>}
+      {success && <p className="col-span-full mb-0 rounded-[9px] border border-[#cfe0d1] bg-[#edf6ee] px-[13px] py-[11px] text-[0.82rem] text-[#315d3b]" role="status">{success}</p>}
       <label className="field">
         <span>Event code</span>
         <input
@@ -156,7 +159,9 @@ export function EventForm({
         />
       </label>
       {priceInPaise !== null && (
-        <p className="field-hint">Ticket price: {formatPaise(priceInPaise)}</p>
+        <p className="-mt-2.5 col-span-full text-xs text-muted">
+          Ticket price: {formatPaise(priceInPaise)}
+        </p>
       )}
       {!initialEvent && (
         <label className="field">

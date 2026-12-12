@@ -19,7 +19,7 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <div
-      className="dialog-backdrop"
+      className="fixed inset-0 z-20 grid place-items-center bg-[rgb(25_38_29_/_48%)] p-5"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="confirm-title"
@@ -29,11 +29,11 @@ export function ConfirmDialog({
       }}
       tabIndex={-1}
     >
-      <div className="confirm-dialog">
+      <div className="w-full max-w-[460px] rounded-2xl border border-line bg-white p-7 shadow-[0_24px_70px_rgb(0_0_0_/_20%)]">
         <p className="eyebrow">Please confirm</p>
-        <h2 id="confirm-title">{title}</h2>
-        <p id="confirm-message">{message}</p>
-        <div className="dialog-actions">
+        <h2 id="confirm-title" className="m-0 font-serif text-[1.8rem] font-normal text-ink">{title}</h2>
+        <p id="confirm-message" className="text-[0.9rem] leading-relaxed text-muted">{message}</p>
+        <div className="mt-[22px] flex justify-end gap-2.5">
           <button
             className="button button-secondary"
             autoFocus

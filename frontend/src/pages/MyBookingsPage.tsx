@@ -43,12 +43,16 @@ export function MyBookingsPage() {
   }
 
   return (
-    <div className="page-wrap bookings-page">
-      <section className="page-intro">
+    <div className="mx-auto w-[calc(100%-48px)] max-w-[1040px] pt-14 max-[680px]:w-[calc(100%-32px)] max-[680px]:max-w-[560px] max-[680px]:pt-8">
+      <section className="flex min-h-[235px] items-center justify-between max-[680px]:min-h-0 max-[680px]:py-[23px] max-[680px]:pb-8">
         <div>
           <p className="eyebrow">Your plans, all in one place</p>
-          <h1>My bookings</h1>
-          <p className="intro-copy">Keep track of the events you’re looking forward to.</p>
+          <h1 className="m-0 max-w-[650px] font-serif text-[clamp(2.7rem,5vw,4.65rem)] font-normal leading-[0.99] tracking-[-0.06em] text-ink max-[680px]:text-5xl">
+            My bookings
+          </h1>
+          <p className="mt-[18px] max-w-[580px] text-base leading-[1.65] text-muted max-[680px]:max-w-[400px] max-[680px]:text-[0.93rem]">
+            Keep track of the events you’re looking forward to.
+          </p>
         </div>
       </section>
       <section className="booking-list" aria-label="Your bookings">
@@ -61,7 +65,7 @@ export function MyBookingsPage() {
           />
         )}
         {!loading && !error && bookings && bookings.length > 0 && (
-          <div className="booking-grid">
+          <div className="grid gap-4">
             {bookings.map((booking) => <BookingCard booking={booking} key={booking.id} />)}
           </div>
         )}

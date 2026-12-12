@@ -35,24 +35,28 @@ export function LoginPage() {
   }
 
   return (
-    <section className="auth-page">
+    <section className="mx-auto mt-[54px] grid min-h-[650px] w-[min(1080px,calc(100%-48px))] grid-cols-[1.05fr_0.95fr] items-center gap-[70px] max-[900px]:grid-cols-[0.9fr_1.1fr] max-[900px]:gap-[35px] max-[680px]:my-7 max-[680px]:w-[calc(100%-32px)] max-[680px]:grid-cols-1 max-[680px]:gap-7">
       <div className="auth-aside">
         <p className="eyebrow">A little more life, together</p>
         <h1>Find your next moment.</h1>
         <p>Discover gatherings worth looking forward to, from live music to new ideas.</p>
-        <div className="aside-note">
-          <span className="note-mark">✳</span>
+        <div className="mt-[55px] flex items-center gap-2.5 text-[0.82rem] font-semibold text-[#405949]">
+          <span className="text-[1.3rem] text-[#b46b4f]">✳</span>
           <span>Good plans start here.</span>
         </div>
       </div>
-      <div className="auth-card">
+      <div className="w-full max-w-[420px] justify-self-center">
         <p className="eyebrow">Welcome back</p>
-        <h2>Sign in to Gather</h2>
-        <p className="muted-copy">Pick up where your next great experience begins.</p>
-        {notice && <p className="notice-banner">{notice}</p>}
-        {sessionError && <p className="form-alert" role="alert">{sessionError}</p>}
-        {error && <p className="form-alert" role="alert">{error}</p>}
-        <form className="form-stack" onSubmit={handleSubmit}>
+        <h2 className="m-0 font-serif text-[2rem] font-normal tracking-[-0.045em] text-ink">
+          Sign in to Gather
+        </h2>
+        <p className="my-[9px] mb-6 text-[0.86rem] leading-[1.55] text-muted">
+          Pick up where your next great experience begins.
+        </p>
+        {notice && <p className="mb-4 rounded-[9px] border border-[#cfe0d1] bg-[#edf6ee] px-[13px] py-[11px] text-[0.82rem] text-[#315d3b]">{notice}</p>}
+        {sessionError && <p className="mb-4 rounded-[9px] border border-[#f0cfc4] bg-[#fff5f1] px-[13px] py-[11px] text-[0.82rem] text-[#984b37]" role="alert">{sessionError}</p>}
+        {error && <p className="mb-4 rounded-[9px] border border-[#f0cfc4] bg-[#fff5f1] px-[13px] py-[11px] text-[0.82rem] text-[#984b37]" role="alert">{error}</p>}
+        <form className="flex flex-col gap-[15px]" onSubmit={handleSubmit}>
           <label className="field">
             <span>Email address</span>
             <input
@@ -77,7 +81,7 @@ export function LoginPage() {
             {submitting ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
-        <p className="auth-switch">
+        <p className="mt-[23px] text-center text-[0.82rem] text-muted">
           New to Gather? <Link to="/register">Create an account</Link>
         </p>
       </div>

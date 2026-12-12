@@ -128,43 +128,47 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
     ticketCount <= event.seats_available
 
   return (
-    <div className="page-wrap detail-page">
-      <Link className="back-link" to="/events">← Back to events</Link>
+    <div className="mx-auto w-[calc(100%-48px)] max-w-[980px] pt-14 max-[680px]:w-[calc(100%-32px)] max-[680px]:max-w-[560px] max-[680px]:pt-8">
+      <Link className="mb-5 inline-block text-[0.79rem] font-bold text-gather no-underline hover:text-gather-dark" to="/events">
+        ← Back to events
+      </Link>
       {loading && <LoadingState label="Loading event details…" />}
       {!loading && error && (
         <ErrorState message={error} onRetry={retryLoading} />
       )}
       {!loading && !error && event && (
-        <article className="event-detail">
+        <article className="overflow-hidden rounded-[18px] border border-line bg-white shadow-[0_18px_48px_rgb(34_47_39_/_8%)]">
           <div className="detail-art" aria-hidden="true">
             <span className="detail-art-orbit" />
             <span className="detail-art-label">{event.category}</span>
           </div>
-          <div className="detail-body">
+          <div className="p-[35px_40px_40px] max-[680px]:px-[22px] max-[680px]:py-[26px]">
             <p className="eyebrow">{event.event_code} · {event.category}</p>
-            <h1>{event.name}</h1>
-            <div className="detail-info-grid">
-              <div className="detail-info">
-                <span className="info-icon" aria-hidden="true">◷</span>
+            <h1 className="m-0 font-serif text-[clamp(2.3rem,5vw,3.8rem)] font-normal leading-[1.04] tracking-[-0.06em] text-ink">
+              {event.name}
+            </h1>
+            <div className="mt-8 grid grid-cols-2 gap-5 border-y border-line py-6 max-[680px]:grid-cols-1">
+              <div className="flex items-start gap-[13px]">
+                <span className="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-mint text-[1.1rem] text-gather" aria-hidden="true">◷</span>
                 <div>
-                  <p className="info-label">Date and time</p>
-                  <p>{formatEventDate(event.date_time)}</p>
-                  <p className="muted-copy">{formatEventTime(event.date_time)}</p>
+                  <p className="mb-1 text-[0.73rem] font-semibold text-muted">Date and time</p>
+                  <p className="m-0 text-[0.87rem] leading-[1.55] text-ink">{formatEventDate(event.date_time)}</p>
+                  <p className="m-0 text-[0.87rem] leading-[1.55] text-muted">{formatEventTime(event.date_time)}</p>
                 </div>
               </div>
-              <div className="detail-info">
-                <span className="info-icon" aria-hidden="true">⌖</span>
+              <div className="flex items-start gap-[13px]">
+                <span className="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-mint text-[1.1rem] text-gather" aria-hidden="true">⌖</span>
                 <div>
-                  <p className="info-label">Location</p>
-                  <p>{event.venue}</p>
+                  <p className="mb-1 text-[0.73rem] font-semibold text-muted">Location</p>
+                  <p className="m-0 text-[0.87rem] leading-[1.55] text-ink">{event.venue}</p>
                 </div>
               </div>
             </div>
-            <div className="detail-purchase">
+            <div className="flex items-center justify-between gap-5 pt-[25px] max-[680px]:items-stretch max-[680px]:flex-col">
               <div>
-                <p className="info-label">Ticket price</p>
-                <strong>{formatRupees(event.ticket_price)}</strong>
-                <p className="muted-copy">
+                <p className="mb-1 text-[0.73rem] font-semibold text-muted">Ticket price</p>
+                <strong className="text-2xl text-gather">{formatRupees(event.ticket_price)}</strong>
+                <p className="mt-[5px] text-[0.8rem] text-muted">
                   {event.seats_available === 0
                     ? 'No seats currently available'
                     : `${event.seats_available} seats available`}
@@ -172,7 +176,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
               </div>
               {!booking && (
                 <button
-                  className="button button-primary"
+                  className="button button-primary max-[680px]:w-full"
                   disabled={started || event.seats_available === 0 || ticketPricePaise === null}
                   onClick={() => {
                     setBookingError('')
@@ -190,18 +194,18 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                 </button>
               )}
             </div>
-            {bookingError && <p className="form-alert" role="alert">{bookingError}</p>}
-            {inventoryWarning && <p className="notice-banner" role="status">{inventoryWarning}</p>}
+            {bookingError && <p className="mb-4 rounded-[9px] border border-[#f0cfc4] bg-[#fff5f1] px-[13px] py-[11px] text-[0.82rem] text-[#984b37]" role="alert">{bookingError}</p>}
+            {inventoryWarning && <p className="mb-4 rounded-[9px] border border-[#cfe0d1] bg-[#edf6ee] px-[13px] py-[11px] text-[0.82rem] text-[#315d3b]" role="status">{inventoryWarning}</p>}
             {bookingOpen && !booking && ticketPricePaise !== null && (
-              <form className="booking-form" onSubmit={submitBooking}>
-                <div className="booking-form-heading">
+              <form className="mt-7 grid grid-cols-[minmax(160px,0.8fr)_minmax(160px,1fr)] items-end gap-x-6 gap-y-4 rounded-[14px] border border-line bg-[#fbfcf9] p-[22px] max-[680px]:grid-cols-1 max-[680px]:p-[17px]" onSubmit={submitBooking}>
+                <div className="col-span-full flex items-center justify-between gap-[18px] max-[680px]:items-start max-[680px]:flex-col max-[680px]:gap-0">
                   <div>
                     <p className="eyebrow">Reserve your place</p>
-                    <h2>Choose your tickets</h2>
+                    <h2 className="m-0 font-serif text-[1.55rem] font-normal text-ink">Choose your tickets</h2>
                   </div>
-                  <p>{event.seats_available} seats available</p>
+                  <p className="text-[0.8rem] text-muted">{event.seats_available} seats available</p>
                 </div>
-                <label className="field booking-quantity">
+                <label className="field max-w-[220px] max-[680px]:max-w-none">
                   <span>Number of tickets</span>
                   <input
                     type="number"
@@ -213,15 +217,15 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                     required
                   />
                 </label>
-                <div className="booking-total">
+                <div className="flex flex-col gap-[5px] text-[0.8rem] text-muted">
                   <span>Ticket price: {formatPaise(ticketPricePaise)}</span>
-                  <strong>
+                  <strong className="text-[1.1rem] text-gather-dark">
                     Total:{' '}
                     {formatPaise(ticketPricePaise * BigInt(quantityIsValid ? ticketCount : 0))}
                   </strong>
                 </div>
                 <button
-                  className="button button-primary"
+                  className="button button-primary col-span-full justify-self-start max-[680px]:w-full"
                   disabled={!quantityIsValid || bookingLoading}
                   type="submit"
                 >
@@ -230,15 +234,15 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
               </form>
             )}
             {booking && (
-              <section className="booking-confirmation" role="status" aria-live="polite">
+              <section className="mt-7 rounded-[14px] border border-[#cfe0d1] bg-[#f3f8f2] p-[22px] max-[680px]:p-[17px]" role="status" aria-live="polite">
                 <p className="eyebrow">You’re all set</p>
-                <h2>Booking confirmed</h2>
+                <h2 className="m-0 font-serif text-[1.55rem] font-normal text-ink">Booking confirmed</h2>
                 <p>Booking #{booking.id} · {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}</p>
                 <p>
                   {formatRupees(booking.unit_price)} per ticket ·{' '}
                   <strong>{formatRupees(booking.total_price)}</strong> total
                 </p>
-                <Link className="text-link" to="/bookings">
+                <Link className="mt-1 inline-block text-[0.79rem] font-bold text-gather no-underline hover:text-gather-dark" to="/bookings">
                   View my bookings
                 </Link>
               </section>

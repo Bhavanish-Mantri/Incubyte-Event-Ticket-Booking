@@ -44,7 +44,10 @@ function AddSeatsForm({
   }
 
   return (
-    <form className="add-seats-form" onSubmit={addSeats}>
+    <form
+      className="flex flex-wrap items-end gap-2 max-[680px]:grid max-[680px]:grid-cols-2 max-[680px]:items-end [&>.button]:min-h-[43px] [&>.button]:px-[13px] [&>.button]:text-[0.78rem] [&>.field]:w-[150px] max-[680px]:[&>.field]:col-span-full max-[680px]:[&>.field]:w-full [&>.field>span]:text-[0.72rem] [&>p]:m-0 [&>p]:max-w-[220px] [&>p]:basis-full max-[680px]:[&>p]:col-span-full"
+      onSubmit={addSeats}
+    >
       <label className="field">
         <span>Seats to add for {event.name}</span>
         <input
@@ -65,7 +68,7 @@ function AddSeatsForm({
       >
         {loading ? 'Adding…' : 'Add seats'}
       </button>
-      {error && <p className="form-alert" role="alert">{error}</p>}
+      {error && <p className="mb-4 rounded-[9px] border border-[#f0cfc4] bg-[#fff5f1] px-[13px] py-[11px] text-[0.82rem] text-[#984b37]" role="alert">{error}</p>}
     </form>
   )
 }
@@ -139,16 +142,20 @@ export function AdminEventsPage() {
   }
 
   return (
-    <div className="page-wrap admin-page">
-      <section className="page-intro admin-page-intro">
+    <div className="mx-auto w-[calc(100%-48px)] max-w-[1040px] pt-14 max-[680px]:w-[calc(100%-32px)] max-[680px]:max-w-[560px] max-[680px]:pt-8">
+      <section className="flex min-h-[235px] items-center justify-between gap-6 max-[680px]:min-h-0 max-[680px]:flex-col max-[680px]:items-start max-[680px]:py-[23px] max-[680px]:pb-8">
         <div>
           <p className="eyebrow">Admin workspace</p>
-          <h1>Manage events</h1>
-          <p className="intro-copy">Keep event details and available inventory up to date.</p>
+          <h1 className="m-0 max-w-[650px] font-serif text-[clamp(2.7rem,5vw,4.65rem)] font-normal leading-[0.99] tracking-[-0.06em] text-ink max-[680px]:text-5xl">
+            Manage events
+          </h1>
+          <p className="mt-[18px] max-w-[580px] text-base leading-[1.65] text-muted max-[680px]:max-w-[400px] max-[680px]:text-[0.93rem]">
+            Keep event details and available inventory up to date.
+          </p>
         </div>
         <Link className="button button-primary" to="/admin/events/new">Add event</Link>
       </section>
-      {success && <p className="notice-banner" role="status">{success}</p>}
+      {success && <p className="mb-4 rounded-[9px] border border-[#cfe0d1] bg-[#edf6ee] px-[13px] py-[11px] text-[0.82rem] text-[#315d3b]" role="status">{success}</p>}
       {loading && <LoadingState label="Loading events…" />}
       {!loading && error && <ErrorState message={error} onRetry={retryLoading} />}
       {!loading && !error && events?.length === 0 && (
@@ -160,21 +167,21 @@ export function AdminEventsPage() {
       {!loading && !error && events && events.length > 0 && (
         <div className="admin-event-list">
           {events.map((event) => (
-            <article className="admin-event-card" key={event.id}>
-              <div className="admin-event-header">
+            <article className="grid gap-[18px] rounded-[15px] border border-line bg-white p-6 shadow-[0_12px_32px_rgb(34_47_39_/_5%)] max-[680px]:p-[18px]" key={event.id}>
+              <div className="flex items-start justify-between gap-4 max-[680px]:flex-col">
                 <div>
-                  <p className="eyebrow">{event.event_code} · {event.category}</p>
-                  <h2>{event.name}</h2>
-                  <p className="booking-meta">
+                  <p className="eyebrow mb-2">{event.event_code} · {event.category}</p>
+                  <h2 className="m-0 font-serif text-[1.55rem] font-normal text-ink">{event.name}</h2>
+                  <p className="text-[0.84rem] text-muted">
                     {event.venue} · {new Date(event.date_time).toLocaleString()}
                   </p>
                 </div>
-                <div className="admin-event-inventory">
+                <div className="flex flex-col items-end gap-[7px] whitespace-nowrap text-[0.78rem] text-muted max-[680px]:items-start">
                   <span>{event.seats_available} seats available</span>
-                  <strong>{formatRupees(event.ticket_price)}</strong>
+                  <strong className="text-base text-gather-dark">{formatRupees(event.ticket_price)}</strong>
                 </div>
               </div>
-              <div className="admin-event-actions">
+              <div className="flex flex-wrap items-start gap-3 border-t border-line pt-4 max-[680px]:grid max-[680px]:grid-cols-2 max-[680px]:[&>form]:col-span-full">
                 <Link
                   className="button button-secondary"
                   to={`/admin/events/${event.id}/edit`}
@@ -183,7 +190,7 @@ export function AdminEventsPage() {
                 </Link>
                 <AddSeatsForm event={event} onUpdated={updateEvent} />
                 <button
-                  className="button button-danger"
+                  className="button button-danger max-[680px]:col-span-1 max-[680px]:w-full"
                   onClick={() => setEventToDelete(event)}
                   type="button"
                   aria-label={`Delete ${event.name}`}

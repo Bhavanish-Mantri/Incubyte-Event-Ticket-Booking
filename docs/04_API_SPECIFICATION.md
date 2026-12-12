@@ -78,6 +78,7 @@ Request:
 }
 ```
 Success: `201 Created`; duplicate code: `409`; invalid fields: `422`.
+Event codes are trimmed and normalized to uppercase. Event category is normalized to lowercase. `date_time` must include a timezone and represent a future instant; ticket prices and initial seats must be non-negative.
 
 ### GET `/events`
 Authenticated user/admin.
@@ -120,7 +121,7 @@ Supported query parameters (combinable):
 Only upcoming events. Validate date and price ranges. Return same paginated shape as `GET /events`.
 
 ### PUT `/events/{event_id}`
-Admin only. Full update recommended; request contains all editable event fields. Reject duplicate event code belonging to another event (`409`). Return updated event (`200`). Unknown ID: `404`.
+Admin only. Request contains the editable event details (`event_code`, `name`, `venue`, `category`, `date_time`, and `ticket_price`); `seats_available` is not an editable field in this operation. An edit must preserve the current inventory, including inventory already reduced by bookings. Reject a duplicate event code belonging to another event (`409`) and reject a past or timezone-naive event date (`422`). Return the updated event (`200`). Unknown ID: `404`.
 
 ### DELETE `/events/{event_id}`
 Admin only. Delete only if there are no booking records. If booking history exists return `409 EVENT_HAS_BOOKINGS`. Success `204 No Content`. Unknown ID: `404`.
@@ -163,6 +164,7 @@ Request:
 }
 ```
 Success `200 OK` with updated event. Require integer >= 1. Unknown event `404`.
+The inventory update is an atomic database increment; concurrent additions must not overwrite one another.
 
 ### GET `/bookings/me`
 Authenticated.
@@ -188,7 +190,7 @@ Cancellation must restore seats exactly once.
 | 403 | Authenticated but not authorized |
 | 404 | Resource not found |
 | 409 | Business conflict (duplicate code, insufficient seats, already cancelled) |
-| 422 | Request validation failed |
+| 422 | Request validation failed; `detail` identifies the invalid field and reason, with code `VALIDATION_ERROR` |
 | 500 | Unexpected server error; do not expose stack traces |
 
 ## 5. API contract requirements
@@ -198,4 +200,5 @@ Cancellation must restore seats exactly once.
 - Calculate booking total on the server using current event price.
 - Document all endpoint behavior in FastAPI OpenAPI.
 - Keep error response format and error codes consistent.
+- Validation errors use `{ "detail": "<field>: <reason>", "code": "VALIDATION_ERROR" }`; unexpected server errors do not expose stack traces or request values.
 - Use decimal strings for money in JSON to avoid ambiguous floating-point representation.

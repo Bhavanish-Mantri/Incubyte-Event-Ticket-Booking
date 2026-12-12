@@ -119,7 +119,15 @@ Cancellation must similarly:
 4. Restore seats in the same transaction.
 5. Roll back both changes on any failure.
 
+Adding seats must use a database-side increment rather than calculating an absolute inventory value from a prior read:
+
+`UPDATE events SET seats_available = seats_available + :seats WHERE id = :id`
+
+Editing event details must not set `seats_available`; inventory changes remain limited to booking, cancellation, and the dedicated add-seats operation. New and updated event date/times must be timezone-aware and strictly in the future.
+
 SQLite has write-locking behavior. Use short transactions, configure a reasonable busy timeout, and test the conditional update behavior. Do not claim high-scale distributed concurrency guarantees.
+
+Services use application-level errors; the HTTP boundary translates those errors to the established status and `{ "detail": "...", "code": "..." }` response shape.
 
 ## 7. Authentication and authorization
 - Passwords: Argon2 hash; never plaintext.

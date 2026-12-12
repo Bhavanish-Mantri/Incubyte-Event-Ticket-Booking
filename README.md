@@ -12,7 +12,7 @@ Event attendees need a straightforward way to find events and book tickets witho
 - Upcoming event discovery with name, venue, category, date, and price filters.
 - Event details, ticket quantity selection, server-calculated totals, and booking confirmation.
 - Booking history and detail views; owner-only cancellation with inventory restoration.
-- Admin event creation, editing, deletion where booking history permits, and seat additions.
+- Admin event creation, editing, deletion where booking history permits, and atomic seat additions. Editing event details does not overwrite live inventory.
 - Responsive React UI with loading, empty, validation, success, and error states.
 - Isolated SQLite test databases and tests for booking/cancellation integrity and concurrency.
 
@@ -56,7 +56,7 @@ frontend/
   src/
     auth/  components/  pages/  services/  test/  types/
 docs/                 Assessment requirements and implementation specifications
-prompts/              Required AI conversation exports (currently outstanding)
+prompts/              Original prompt evidence; complete AI conversation exports remain outstanding
 reference/            Supplied assessment document
 screenshots/          Genuine screenshots of the running application
 TEST_REPORT.md        Final automated and manual verification results
@@ -159,7 +159,8 @@ See [API Specification](docs/04_API_SPECIFICATION.md) and `/docs` for request/re
 From `backend/`:
 
 ```powershell
-pytest -q
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing -q
 ```
 
 From `frontend/`:
@@ -180,7 +181,7 @@ The latest recorded command output, test counts, warnings, security checks, and 
 - Pydantic schemas validate and normalize inputs; ORM queries are parameterized.
 - CORS allows the configured frontend origin. Use HTTPS and a strong secret in any deployed environment.
 - The frontend stores the access token in `sessionStorage` and removes it on logout or an unauthorized response. JavaScript running in the origin can access this token; a cross-site scripting flaw would therefore be a residual risk.
-- The pinned backend dependency set currently has no known advisories in `pip-audit`; `npm audit` also reports none. A local, non-master agent-checkpoint ref contains an unverified 64-character JWT signing value in an old `.env.example` blob. It is not present in the current `master` history or the current environment templates. Treat it as exposed and rotate it if it was ever used; do not share all local refs. Details are in [TEST_REPORT.md](TEST_REPORT.md).
+- The pinned backend dependency set and frontend dependencies had no known advisories in the recorded `pip-audit` and `npm audit` runs. A local, non-master agent-checkpoint ref contains an unmarked 64-character JWT-like value in historical `.env.example` content. A scan found no such value in the full `master` or `origin/master` environment-template histories; no public exposure or actual use has been established. Do not share that local checkpoint ref. Rotate a key only if the value may have been used. Details are in [TEST_REPORT.md](TEST_REPORT.md).
 
 ## Known limitations
 
@@ -189,7 +190,7 @@ The latest recorded command output, test counts, warnings, security checks, and 
 - SQLite write locking limits concurrent write throughput and does not provide distributed concurrency guarantees.
 - There is no payment processing, refund handling, QR ticket, or email/SMS notification functionality.
 - Schema creation uses SQLAlchemy metadata; there is no migration framework yet.
-- Complete, unedited AI conversation exports are a mandatory submission item and are not available in this workspace. The submission is not ready until the exports are added; see [prompts/README.md](prompts/README.md).
+- The assessment's complete, unedited AI conversation export requirement remains **NOT DONE**. The app code and prompt evidence do not replace those missing exports; see [prompts/README.md](prompts/README.md).
 
 ## Screenshots
 
@@ -215,6 +216,8 @@ These are genuine screenshots captured from the running application with synthet
 
 ## My AI Usage
 
-GitHub Copilot (Copilot SDK in VS Code) assisted with implementation across the backend and frontend, writing and refining tests, debugging integration and test failures, reviewing security-sensitive behavior, and preparing final documentation. Generated code and suggestions were reviewed against the supplied requirements, tested with automated suites, and exercised through local workflows. Implementation decisions were checked against actual API behavior and test output; the work was not authored independently without AI assistance.
+GitHub Copilot (Copilot SDK in VS Code) assisted with backend and frontend implementation, regression-test design, debugging, and documentation. It was most useful for surfacing cross-layer defects—such as stale inventory in the event-edit form—and for developing a synchronized reproduction of the lost-update race in seat additions.
 
-The assessment requires complete, unedited conversation exports for every AI session. Prompt and available response text from one local Copilot session is recorded under [prompts/vscode-copilot/](prompts/vscode-copilot/), but it omits tool interactions and is not a complete conversation export. No summaries are presented as exports. Follow the manual recovery instructions in [prompts/README.md](prompts/README.md) before submission.
+AI-generated code and test suggestions were reviewed against the API, schemas, service behavior, and assessment requirements. The regression tests were run against the old implementation before their fixes, followed by focused and full automated suites; local manual workflows and screenshots provided additional checks. Review also caught an outdated test setup that attempted to create a past event through the API after future-date validation was introduced. That fixture was changed to seed historical data directly. Suggestions were not treated as verified until the resulting behavior was observed in tests or local workflows.
+
+The assessment's complete, unedited AI conversation export requirement remains **NOT DONE**. The 11 recovered VS Code Copilot prompt texts and available response texts in [prompts/vscode-copilot/](prompts/vscode-copilot/) are evidence extracts from one local session, not a complete conversation export: tool interactions and other session details are absent. They do not establish that all sessions from every tool have been recovered. See [prompts/README.md](prompts/README.md) for the outstanding requirement and recovery guidance.

@@ -92,6 +92,7 @@ erDiagram
 - Index `bookings.user_id` and `bookings.booked_at`.
 - Check constraints for `seats_available >= 0`, `tickets >= 1`, and non-negative price values.
 - Enable SQLite foreign-key enforcement on every connection.
+- Event create/update schemas require a timezone-aware future `date_time`. The ordinary event-update schema does not accept inventory changes; the dedicated add-seats operation performs a database-side increment.
 
 ## 5. Money representation
 Store money as integer paise:

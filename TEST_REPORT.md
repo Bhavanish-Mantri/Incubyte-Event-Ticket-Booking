@@ -1,8 +1,32 @@
 # Final Verification Report
 
+## Latest follow-up verification
+
+**Run date:** 2026-12-13 (local time, UTC+05:30)
+**Starting revision:** `ada2f254fb9fa58b8feec27035a21c17711106b7`
+**Verified changes:** Tailwind UI migration, pinned coverage tooling, and related documentation updates.
+**Environment:** Windows, Python 3.13.2, pytest 9.2.0, pytest-cov 7.1.0, coverage.py 7.18.0, Node.js v24.16.0, npm 11.13.0, Vite 8.4.2.
+
+| Area | Command | Actual result |
+|---|---|---|
+| Backend dependency setup | From `backend/`: `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` | **PASS** — all pinned backend requirements resolved; added `pytest-cov==7.1.0` (which installed `coverage==7.18.0`). |
+| Backend tests and coverage | From `backend/`: `.\.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing -q` | **PASS** — 69 passed, 0 failed; **92%** total application coverage (731 statements, 57 missed); 3 warnings. |
+| Backend dependency audit | From `backend/`: `.\.venv\Scripts\python.exe -m pip_audit` | **PASS** — no known vulnerabilities found. |
+| Frontend tests | `cd frontend; npm test` | **PASS** — 2 test files, 28 tests passed. |
+| Frontend lint | `cd frontend; npm run lint` | **PASS** — oxlint exited successfully with no diagnostics. |
+| Production build | `cd frontend; npm run build` | **PASS** — TypeScript and Vite succeeded; 43 modules transformed. |
+| Frontend dependency audit | From `frontend/`: `npm audit --json` | **PASS** — 0 info, low, moderate, high, or critical advisories. |
+| Browser smoke | Temporary local API/UI; registration/login, event discovery/detail/booking, My Bookings/detail, and admin management/edit form | **PASS** — flows loaded; no console errors or horizontal overflow at 375–390px mobile and 1280px desktop widths. The synthetic account, seeded event, and temporary SQLite database were removed afterward. |
+
+The backend warnings include the existing Starlette/HTTPX TestClient deprecation and SQLite connection `ResourceWarning`s from model tests. They did not fail the suite. Coverage is measured for `backend/app`; it is not a frontend coverage figure. The frontend test, lint, and build results were collected after the UI changes listed above.
+
+The regression tests and their corresponding backend fixes are already separate commits on `master`. No push was made as part of this verification.
+
+## Previous verification record
+
 **Run date:** 2026-12-12 (local time, UTC+05:30)
 **Application revision tested:** `b087c92` (`fix: update vulnerable backend dependencies`)
-**Scope:** final automated regression runs, Python and JavaScript dependency audits, repository/history hygiene, screenshot verification, and review of the submitted documentation. The manual end-to-end workflows below are carried forward from the Phase 8/9 verification; they were not repeated during this final pass.
+**Scope:** automated regression runs, Python and JavaScript dependency audits, repository/history hygiene, screenshot verification, and review of the submitted documentation. The manual end-to-end workflows below are carried forward from the Phase 8/9 verification; they were not repeated during that pass.
 
 ## Environment
 
@@ -21,7 +45,7 @@ Commands were run from the named project directories.
 
 | Area | Command | Actual result |
 |---|---|---|
-| Backend tests | `cd backend; pytest -q` | **PASS** — 59 passed, 0 failed; 27.34 seconds. One warning. |
+| Backend tests | `cd backend; pytest -q` | **PASS at that revision** — 59 passed, 0 failed; 27.34 seconds. One warning. |
 | Frontend tests | `cd frontend; npm run test -- --reporter=dot` | **PASS** — 2 test files, 28 tests passed; 54.69 seconds. |
 | Frontend lint | `cd frontend; npm run lint` | **PASS** — oxlint exited successfully with no diagnostics. |
 | Frontend production build | `cd frontend; npm run build` | **PASS** — TypeScript and Vite succeeded; 43 modules transformed. |
@@ -30,7 +54,7 @@ Commands were run from the named project directories.
 
 ### Test warning
 
-Pytest emitted one `StarletteDeprecationWarning` from `fastapi.testclient`: using `httpx` with `starlette.testclient` is deprecated and suggests installing `httpx2`. Tests still passed. Coverage was not measured.
+Pytest emitted one `StarletteDeprecationWarning` from `fastapi.testclient`: using `httpx` with `starlette.testclient` is deprecated and suggests installing `httpx2`. Tests still passed at that revision. Coverage had not yet been measured.
 
 ## Python dependency remediation
 
@@ -62,21 +86,17 @@ Reviewed password hashing, JWT configuration/expiry, protected routes and role c
 | Current dependency audits | `pip-audit` and `npm audit` both report zero known advisories after the updates above. |
 | Current tracked environment files | Only `.env.example` and `frontend/.env.example` are tracked. Both current templates contain placeholders/public URLs; no real `.env`, database, venv, `node_modules`, cache, or build output is tracked. |
 | Screenshots | 15 valid PNGs and README links verified; visual review found no secrets or private information. |
-| Git trailers | All 11 commits on `master`, including the dependency-fix commit, include the required Copilot co-author trailer. |
+| Git trailers | The commits checked at that time include the required Copilot co-author trailer. |
 
-### Historical credential finding
+### Local checkpoint artifact
 
-The current `master` history contains the placeholder environment template. However, a separate local host-managed agent-checkpoint ref (`refs/agents/.../checkpoints/turn/3`, commit `7f38935`) contains an unmarked 64-character JWT signing value in a historical `.env.example` at line 3. Its use outside that template cannot be established from the repository. The value is not reproduced here. Treat it as compromised and rotate any signing key that may have used it. No history was rewritten. Do not push or bundle all refs; use only the reviewed `master` branch for a provisional bundle. This is not a vulnerability-free or secret-free finding for the complete local Git object/ref store.
+A non-master local agent-checkpoint ref (`refs/agents/.../checkpoints/turn/3`, commit `7f38935`) contains an unmarked 64-character JWT-like value in historical `.env.example` content. Its exact value is intentionally not reproduced. A scan of the complete `.env.example` and `frontend/.env.example` histories on both `master` and `origin/master` found no 64-character hexadecimal signing value, and the checkpoint commit is not reachable from either shared branch. No public exposure or actual use has been established. Do not share this local checkpoint ref; rotate a key only if the value may have been used. No history was rewritten.
 
-| # | Severity | File | Lines | Vulnerability | Confidence |
-|---|----------|------|-------|---------------|------------|
-| 1 | 🟠 HIGH | `.env.example` (local agent checkpoint ref; not `master`) | 3 | Unmarked JWT signing value exists in a non-master checkpoint ref; rotate if it was ever used and exclude that ref from any sharing. | 8/10 |
-
-No public Git remote is configured. No push was made.
+The `origin` remote is configured for the supplied GitHub repository. The current local `master` is ahead of `origin/master`; these later fixes and working-tree updates have not been pushed.
 
 ## Setup verification and remaining limitations
 
-The pinned backend install completed and its tests passed. Earlier Phase 8 verification used a fresh temporary SQLite database for schema initialization, admin bootstrap, and application workflows. This final pass did not recreate the virtual environment or rerun `npm ci`; clean dependency installation is therefore only partially reverified. The existing local database was not deleted or overwritten.
+The pinned backend requirements were installed into the existing ignored `.venv` and the full test/coverage suite passed. Earlier Phase 8 verification used a fresh temporary SQLite database for schema initialization, admin bootstrap, and application workflows; this follow-up also used and removed a separate temporary database for browser smoke tests. A new virtual environment was not created and frontend `npm ci` was not rerun, so clean installation from scratch remains partially unverified. The pre-existing local database was not deleted or overwritten.
 
 Known limitations:
 
@@ -88,4 +108,4 @@ Known limitations:
 - Responsive-device and assistive-technology coverage is partial.
 - Separate evidence for every TDD red/green/refactor cycle is incomplete.
 - `prompts/vscode-copilot/` now contains 11 original prompt texts with available assistant response text from one local session. These are not complete conversation exports; full, unedited AI histories remain absent from `prompts/`. See [prompts/README.md](prompts/README.md). This mandatory deliverable remains **NOT DONE**.
-- No public Git remote exists. Any local bundle is provisional until the genuine AI conversation exports are added.
+- `origin` is configured, but the verified local changes are not pushed. No fresh bundle containing this work has been created. Complete AI conversation exports remain **NOT DONE**.

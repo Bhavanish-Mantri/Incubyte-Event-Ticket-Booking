@@ -1,4 +1,6 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from threading import Barrier
 
 import pytest
 from fastapi.testclient import TestClient
@@ -431,6 +433,38 @@ def test_admin_can_add_seats_and_invalid_quantities_are_rejected(auth_client) ->
     assert added.json()["seats_available"] == 12
     assert zero.status_code == 422
     assert negative.status_code == 422
+
+
+def test_concurrent_add_seats_requests_preserve_both_increments(auth_client, monkeypatch) -> None:
+    client, session_factory = auth_client
+    token = create_admin_token(session_factory)
+    event = create_event(client, token, seats_available=10)
+    read_barrier = Barrier(2)
+
+    from app.services import events as event_service
+
+    original_get_event = event_service.get_event
+
+    def synchronized_get_event(db: Session, event_id: int) -> Event:
+        result = original_get_event(db, event_id)
+        read_barrier.wait(timeout=10)
+        return result
+
+    monkeypatch.setattr(event_service, "get_event", synchronized_get_event)
+
+    def add_seats(seats: int):
+        return client.post(
+            f"/api/events/{event['id']}/add-seats",
+            json={"seats": seats},
+            headers=auth(token),
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(add_seats, [3, 5]))
+
+    assert [response.status_code for response in responses] == [200, 200]
+    with session_factory() as session:
+        assert session.get(Event, event["id"]).seats_available == 18
 
 
 def test_unauthenticated_event_requests_are_rejected(auth_client) -> None:

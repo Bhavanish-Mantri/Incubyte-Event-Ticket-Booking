@@ -71,7 +71,7 @@ Status reflects repository inspection, automated test output, and documented man
 | Fresh dependency installation is verified | **PARTIAL** — backend requirements installed successfully in the existing virtual environment; a new venv and frontend `npm ci` were not repeated in this pass. |
 | Booking inventory and cancellation edge cases are tested | **PASS** — rollback, price snapshot, insufficient inventory, concurrent booking, and concurrent cancellation tests. |
 | Git commits are frequent and descriptive | **PASS** — implementation and verification are split into phase commits. |
-| AI co-author trailers are present on AI-assisted commits | **PASS** — all existing commits on `master` were checked; this work will also use the required trailer. |
+| AI co-author trailers are present on AI-assisted commits | **PASS** — all commits currently on `master` were checked; AI-assisted commits use the required Copilot trailer. |
 | Code is organized and maintainable | **PASS** — backend layers and frontend pages/services/components are separated; tests pass. |
 
 ## Submission and evidence

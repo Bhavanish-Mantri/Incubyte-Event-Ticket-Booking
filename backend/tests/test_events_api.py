@@ -210,7 +210,7 @@ def test_event_with_booking_cannot_be_updated_to_a_past_date(auth_client) -> Non
     assert response.json()["code"] == "VALIDATION_ERROR"
     with session_factory() as session:
         stored_event = session.get(Event, event["id"])
-        assert stored_event.date_time > datetime.now(UTC)
+        assert stored_event.date_time.replace(tzinfo=UTC) > datetime.now(UTC)
         assert stored_event.seats_available == 3
 
 
@@ -224,12 +224,14 @@ def test_authenticated_user_lists_upcoming_events_and_retrieves_details(auth_cli
         event_code="UPCOMING-001",
         date_time=datetime.now(UTC) + timedelta(days=3),
     )
-    create_event(
+    past = create_event(
         client,
         admin_token,
         event_code="PAST-001",
-        date_time=datetime.now(UTC) - timedelta(days=1),
     )
+    with session_factory() as session:
+        session.get(Event, past["id"]).date_time = datetime.now(UTC) - timedelta(days=1)
+        session.commit()
 
     listing = client.get("/api/events", headers=auth(user_token))
     detail = client.get(f"/api/events/{upcoming['id']}", headers=auth(user_token))

@@ -157,12 +157,10 @@ def test_past_event_booking_is_rejected_without_inventory_change(auth_client) ->
     client, session_factory = auth_client
     admin_token = create_admin_token(session_factory)
     user_token = create_user_token(client)
-    event = create_event(
-        client,
-        admin_token,
-        seats=5,
-        date_time=datetime.now(UTC) - timedelta(minutes=1),
-    )
+    event = create_event(client, admin_token, seats=5)
+    with session_factory() as session:
+        session.get(Event, event["id"]).date_time = datetime.now(UTC) - timedelta(minutes=1)
+        session.commit()
 
     response = book(client, event["id"], user_token)
 

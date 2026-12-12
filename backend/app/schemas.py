@@ -88,7 +88,10 @@ class EventFields(BaseModel):
     def normalize_date_time(cls, value: datetime) -> datetime:
         if value.tzinfo is None or value.utcoffset() is None:
             raise ValueError("Date and time must include a timezone")
-        return value.astimezone(UTC)
+        value = value.astimezone(UTC)
+        if value <= datetime.now(UTC):
+            raise ValueError("Event date and time must be in the future")
+        return value
 
     @field_validator("event_code")
     @classmethod

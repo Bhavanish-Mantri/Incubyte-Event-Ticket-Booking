@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { EventForm } from '../components/EventForm'
 import { ErrorState, LoadingState } from '../components/Feedback'
 import { ApiError, api } from '../services/api'
-import type { EventSummary } from '../types/api'
+import type { EventCreateMutation, EventMutation, EventSummary } from '../types/api'
 
 export function AdminEventFormPage({ eventId }: { eventId?: string }) {
   const [event, setEvent] = useState<EventSummary | null>(null)
@@ -44,12 +44,22 @@ export function AdminEventFormPage({ eventId }: { eventId?: string }) {
     setReloadKey((key) => key + 1)
   }
 
-  async function saveEvent(payload: Parameters<typeof api.createEvent>[0]) {
+  async function saveEvent(payload: EventMutation | EventCreateMutation) {
     if (eventId) {
-      const updated = await api.updateEvent(Number(eventId), payload)
+      const updatePayload: EventMutation = {
+        event_code: payload.event_code,
+        name: payload.name,
+        venue: payload.venue,
+        category: payload.category,
+        date_time: payload.date_time,
+        ticket_price: payload.ticket_price,
+      }
+      const updated = await api.updateEvent(Number(eventId), updatePayload)
       setEvent(updated)
-    } else {
+    } else if ('seats_available' in payload) {
       setEvent(await api.createEvent(payload))
+    } else {
+      throw new Error('Available seats are required when creating an event.')
     }
   }
 

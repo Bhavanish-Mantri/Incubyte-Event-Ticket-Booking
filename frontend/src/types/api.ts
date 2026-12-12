@@ -35,7 +35,6 @@ export interface EventSummary {
   date_time: string
   ticket_price: string
   seats_available: number
-  description?: string
 }
 
 export interface EventMutation {
@@ -45,6 +44,9 @@ export interface EventMutation {
   category: string
   date_time: string
   ticket_price: string
+}
+
+export interface EventCreateMutation extends EventMutation {
   seats_available: number
 }
 

@@ -1,6 +1,7 @@
 import type {
   ApiErrorPayload,
   BookingSummary,
+  EventCreateMutation,
   EventFilters,
   EventMutation,
   EventPage,
@@ -117,7 +118,7 @@ export const api = {
     return request(`/bookings/${bookingId}/cancel`, { method: 'POST' })
   },
 
-  createEvent(event: EventMutation): Promise<EventSummary> {
+  createEvent(event: EventCreateMutation): Promise<EventSummary> {
     return request('/events', { method: 'POST', body: jsonBody(event) })
   },
 

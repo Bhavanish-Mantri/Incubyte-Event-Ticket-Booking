@@ -75,14 +75,13 @@ class TokenResponse(BaseModel):
     user: UserResponse
 
 
-class EventCreate(BaseModel):
+class EventFields(BaseModel):
     event_code: str = Field(min_length=1, max_length=50)
     name: str = Field(min_length=1, max_length=200)
     venue: str = Field(min_length=1, max_length=200)
     category: str = Field(min_length=1, max_length=50)
     date_time: datetime
     ticket_price: Decimal = Field(ge=Decimal("0"))
-    seats_available: StrictInt = Field(ge=0)
 
     @field_validator("date_time")
     @classmethod
@@ -126,7 +125,11 @@ class EventCreate(BaseModel):
         return decimal_to_paise(self.ticket_price)
 
 
-class EventUpdate(EventCreate):
+class EventCreate(EventFields):
+    seats_available: StrictInt = Field(ge=0)
+
+
+class EventUpdate(EventFields):
     pass
 
 

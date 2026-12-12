@@ -40,12 +40,11 @@ def _to_event_values(payload: EventCreate | EventUpdate) -> dict:
         "category": payload.category,
         "date_time": payload.date_time,
         "ticket_price_paise": payload.ticket_price_paise,
-        "seats_available": payload.seats_available,
     }
 
 
 def create_event(db: Session, payload: EventCreate) -> Event:
-    event = Event(**_to_event_values(payload))
+    event = Event(**_to_event_values(payload), seats_available=payload.seats_available)
     db.add(event)
     try:
         db.commit()

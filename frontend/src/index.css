@@ -697,14 +697,6 @@ select:focus-visible {
   line-height: 1.04;
 }
 
-.detail-description {
-  max-width: 650px;
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 1rem;
-  line-height: 1.65;
-}
-
 .detail-info-grid {
   margin-top: 32px;
   padding: 24px 0;

@@ -143,7 +143,6 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
           <div className="detail-body">
             <p className="eyebrow">{event.event_code} · {event.category}</p>
             <h1>{event.name}</h1>
-            {event.description && <p className="detail-description">{event.description}</p>}
             <div className="detail-info-grid">
               <div className="detail-info">
                 <span className="info-icon" aria-hidden="true">◷</span>

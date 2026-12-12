@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 
 import { formatPaise, rupeesToPaise } from '../services/currency'
-import type { EventMutation, EventSummary } from '../types/api'
+import type { EventCreateMutation, EventMutation, EventSummary } from '../types/api'
 
 interface EventFormValues {
   event_code: string
@@ -42,7 +42,7 @@ export function EventForm({
   initialEvent?: EventSummary
   submitLabel: string
   successMessage: string
-  onSubmit: (event: EventMutation) => Promise<void>
+  onSubmit: (event: EventMutation | EventCreateMutation) => Promise<void>
 }) {
   const [values, setValues] = useState(() => formValues(initialEvent))
   const [submitting, setSubmitting] = useState(false)
@@ -57,12 +57,12 @@ export function EventForm({
   async function submit(formEvent: FormEvent<HTMLFormElement>) {
     formEvent.preventDefault()
     const ticketPricePaise = rupeesToPaise(values.ticket_price)
-    const seats = Number(values.seats_available)
     if (ticketPricePaise === null) {
       setError('Enter a ticket price with no more than two decimal places.')
       return
     }
-    if (!Number.isSafeInteger(seats) || seats < 0) {
+    const seats = Number(values.seats_available)
+    if (!initialEvent && (!Number.isSafeInteger(seats) || seats < 0)) {
       setError('Available seats must be a non-negative whole number.')
       return
     }
@@ -71,15 +71,17 @@ export function EventForm({
     setError('')
     setSuccess('')
     try {
-      await onSubmit({
+      const eventDetails: EventMutation = {
         event_code: values.event_code.trim(),
         name: values.name.trim(),
         venue: values.venue.trim(),
         category: values.category.trim(),
         date_time: new Date(values.date_time).toISOString(),
         ticket_price: `${ticketPricePaise / 100n}.${String(ticketPricePaise % 100n).padStart(2, '0')}`,
-        seats_available: seats,
-      })
+      }
+      await onSubmit(
+        initialEvent ? eventDetails : { ...eventDetails, seats_available: seats },
+      )
       setSuccess(successMessage)
     } catch (requestError) {
       setError(
@@ -156,17 +158,19 @@ export function EventForm({
       {priceInPaise !== null && (
         <p className="field-hint">Ticket price: {formatPaise(priceInPaise)}</p>
       )}
-      <label className="field">
-        <span>Available seats</span>
-        <input
-          type="number"
-          min="0"
-          step="1"
-          value={values.seats_available}
-          onChange={(event) => update('seats_available', event.target.value)}
-          required
-        />
-      </label>
+      {!initialEvent && (
+        <label className="field">
+          <span>Available seats</span>
+          <input
+            type="number"
+            min="0"
+            step="1"
+            value={values.seats_available}
+            onChange={(event) => update('seats_available', event.target.value)}
+            required
+          />
+        </label>
+      )}
       <button className="button button-primary" disabled={submitting} type="submit">
         {submitting ? 'Saving…' : submitLabel}
       </button>

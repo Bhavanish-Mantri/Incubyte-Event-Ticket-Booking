@@ -3,12 +3,12 @@ from datetime import UTC, datetime, timedelta
 from threading import Barrier
 
 import pytest
-from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.cli import create_admin
+from app.errors import ApplicationError
 from app.models import Booking, Event, User
 from app.schemas import EventCreate
 from app.services.events import create_event as create_event_service
@@ -162,11 +162,11 @@ def test_duplicate_event_code_detection_does_not_depend_on_database_error_text(
             )
 
         monkeypatch.setattr(session, "commit", fail_commit)
-        with pytest.raises(HTTPException) as error:
+        with pytest.raises(ApplicationError) as error:
             create_event_service(session, payload)
 
     assert error.value.status_code == 409
-    assert error.value.detail["code"] == "EVENT_CODE_ALREADY_EXISTS"
+    assert error.value.code == "EVENT_CODE_ALREADY_EXISTS"
 
 
 @pytest.mark.parametrize(

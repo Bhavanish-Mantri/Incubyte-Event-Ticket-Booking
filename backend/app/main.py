@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.database import engine
+from app.errors import ApplicationError
 from app.models import Base
 from app.routers.auth import router as auth_router
 from app.routers.bookings import router as bookings_router
@@ -50,6 +51,18 @@ async def handle_http_exception(_request: Request, exc: HTTPException) -> JSONRe
     return JSONResponse(
         status_code=exc.status_code,
         content=content,
+        headers=exc.headers,
+    )
+
+
+@app.exception_handler(ApplicationError)
+async def handle_application_error(
+    _request: Request,
+    exc: ApplicationError,
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.detail, "code": exc.code},
         headers=exc.headers,
     )
 

@@ -1,28 +1,28 @@
 from datetime import UTC, datetime
 
-from fastapi import HTTPException, status
+from fastapi import status
 from sqlalchemy import func, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.errors import ApplicationError
 from app.models import Booking, Event
 from app.schemas import EventCreate, EventSearchQuery, EventUpdate
 
 
-def _event_not_found() -> HTTPException:
-    return HTTPException(
+def _event_not_found() -> ApplicationError:
+    return ApplicationError(
         status_code=status.HTTP_404_NOT_FOUND,
-        detail={"detail": "Event not found.", "code": "EVENT_NOT_FOUND"},
+        detail="Event not found.",
+        code="EVENT_NOT_FOUND",
     )
 
 
-def _event_code_conflict() -> HTTPException:
-    return HTTPException(
+def _event_code_conflict() -> ApplicationError:
+    return ApplicationError(
         status_code=status.HTTP_409_CONFLICT,
-        detail={
-            "detail": "An event with this event code already exists.",
-            "code": "EVENT_CODE_ALREADY_EXISTS",
-        },
+        detail="An event with this event code already exists.",
+        code="EVENT_CODE_ALREADY_EXISTS",
     )
 
 
@@ -127,12 +127,10 @@ def update_event(db: Session, event_id: int, payload: EventUpdate) -> Event:
 def delete_event(db: Session, event_id: int) -> None:
     event = get_event(db, event_id)
     if db.query(Booking.id).filter(Booking.event_id == event_id).first() is not None:
-        raise HTTPException(
+        raise ApplicationError(
             status_code=status.HTTP_409_CONFLICT,
-            detail={
-                "detail": "Events with booking history cannot be deleted.",
-                "code": "EVENT_HAS_BOOKINGS",
-            },
+            detail="Events with booking history cannot be deleted.",
+            code="EVENT_HAS_BOOKINGS",
         )
 
     db.delete(event)
@@ -141,12 +139,10 @@ def delete_event(db: Session, event_id: int) -> None:
     except IntegrityError as error:
         db.rollback()
         if "FOREIGN KEY constraint failed" in str(error.orig):
-            raise HTTPException(
+            raise ApplicationError(
                 status_code=status.HTTP_409_CONFLICT,
-                detail={
-                    "detail": "Events with booking history cannot be deleted.",
-                    "code": "EVENT_HAS_BOOKINGS",
-                },
+                detail="Events with booking history cannot be deleted.",
+                code="EVENT_HAS_BOOKINGS",
             ) from error
         raise
 

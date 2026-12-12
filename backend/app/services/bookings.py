@@ -1,17 +1,19 @@
 from datetime import UTC, datetime
 
-from fastapi import HTTPException, status
+from fastapi import status
 from sqlalchemy import update
 from sqlalchemy.orm import Session, joinedload
 
+from app.errors import ApplicationError
 from app.models import Booking, Event
 from app.schemas import BookingCreate
 
 
-def _business_error(status_code: int, detail: str, code: str) -> HTTPException:
-    return HTTPException(
+def _business_error(status_code: int, detail: str, code: str) -> ApplicationError:
+    return ApplicationError(
         status_code=status_code,
-        detail={"detail": detail, "code": code},
+        detail=detail,
+        code=code,
     )
 
 

@@ -2,6 +2,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from threading import Barrier
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
@@ -151,6 +152,51 @@ def test_invalid_booking_quantities_are_rejected(auth_client) -> None:
     with session_factory() as session:
         assert session.get(Event, event["id"]).seats_available == 5
         assert session.query(Booking).count() == 0
+
+
+@pytest.mark.parametrize(
+    ("payload", "expected_reason"),
+    [
+        ({"tickets": 0}, "greater than or equal to 1"),
+        ({"tickets": -1}, "greater than or equal to 1"),
+        ({}, "required"),
+        ({"tickets": 1.5}, "integer"),
+    ],
+)
+def test_invalid_booking_quantity_errors_name_the_field_and_reason(
+    auth_client,
+    payload: dict,
+    expected_reason: str,
+) -> None:
+    client, session_factory = auth_client
+    admin_token = create_admin_token(session_factory)
+    user_token = create_user_token(client)
+    event = create_event(client, admin_token, seats=5)
+
+    response = client.post(
+        f"/api/events/{event['id']}/book",
+        json=payload,
+        headers=auth(user_token),
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
+    assert "tickets" in response.json()["detail"].lower()
+    assert expected_reason in response.json()["detail"].lower()
+
+
+def test_excess_booking_quantity_explains_inventory_limit(auth_client) -> None:
+    client, session_factory = auth_client
+    admin_token = create_admin_token(session_factory)
+    user_token = create_user_token(client)
+    event = create_event(client, admin_token, seats=2)
+
+    response = book(client, event["id"], user_token, tickets=3)
+
+    assert response.status_code == 409
+    assert response.json()["code"] == "INSUFFICIENT_SEATS"
+    assert "requested ticket quantity" in response.json()["detail"].lower()
+    assert "available seats" in response.json()["detail"].lower()
 
 
 def test_past_event_booking_is_rejected_without_inventory_change(auth_client) -> None:

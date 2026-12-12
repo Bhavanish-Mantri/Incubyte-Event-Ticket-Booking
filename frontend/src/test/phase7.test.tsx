@@ -420,16 +420,18 @@ describe('admin event management', () => {
     })
     renderApp('/admin/events/21/edit')
 
+    expect(screen.queryByLabelText('Available seats')).not.toBeInTheDocument()
     const name = await screen.findByLabelText('Event name')
     await user.clear(name)
     await user.type(name, 'Evening Jazz Updated')
     await user.click(screen.getByRole('button', { name: 'Save event' }))
 
     expect(await screen.findByText('Event updated successfully.')).toBeInTheDocument()
-    expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringMatching(/\/events\/21$/),
-      expect.objectContaining({ method: 'PUT' }),
+    const updateCall = fetchMock.mock.calls.find(
+      ([input, init]) => String(input).endsWith('/events/21') && init?.method === 'PUT',
     )
+    expect(updateCall).toBeDefined()
+    expect(JSON.parse(String(updateCall?.[1]?.body))).not.toHaveProperty('seats_available')
   })
 
   it('confirms event deletion and adds available seats through the API', async () => {

@@ -332,6 +332,35 @@ def test_admin_can_update_event_and_duplicate_code_is_rejected(auth_client) -> N
     assert collision.json()["code"] == "EVENT_CODE_ALREADY_EXISTS"
 
 
+def test_updating_event_details_does_not_restore_booked_seats(auth_client) -> None:
+    client, session_factory = auth_client
+    admin_token = create_admin_token(session_factory)
+    user_token = create_user_token(client)
+    event = create_event(client, admin_token, seats_available=10)
+    booking = client.post(
+        f"/api/events/{event['id']}/book",
+        json={"tickets": 4},
+        headers=auth(user_token),
+    )
+    assert booking.status_code == 201
+
+    updated = client.put(
+        f"/api/events/{event['id']}",
+        json=event_payload(
+            event["event_code"],
+            name="Renamed Event",
+            seats_available=10,
+        ),
+        headers=auth(admin_token),
+    )
+
+    assert updated.status_code == 200
+    assert updated.json()["name"] == "Renamed Event"
+    assert updated.json()["seats_available"] == 6
+    with session_factory() as session:
+        assert session.get(Event, event["id"]).seats_available == 6
+
+
 def test_admin_can_delete_event_without_booking_history(auth_client) -> None:
     client, session_factory = auth_client
     token = create_admin_token(session_factory)

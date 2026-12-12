@@ -3,11 +3,15 @@ from datetime import UTC, datetime, timedelta
 from threading import Barrier
 
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.cli import create_admin
 from app.models import Booking, Event, User
+from app.schemas import EventCreate
+from app.services.events import create_event as create_event_service
 from app.utils.security import create_access_token
 
 
@@ -138,6 +142,31 @@ def test_duplicate_event_code_is_rejected(auth_client) -> None:
 
     assert response.status_code == 409
     assert response.json()["code"] == "EVENT_CODE_ALREADY_EXISTS"
+
+
+def test_duplicate_event_code_detection_does_not_depend_on_database_error_text(
+    auth_client,
+    monkeypatch,
+) -> None:
+    client, session_factory = auth_client
+    token = create_admin_token(session_factory)
+    create_event(client, token, event_code="DUPLICATE-001")
+    payload = EventCreate(**event_payload("DUPLICATE-001"))
+
+    with session_factory() as session:
+        def fail_commit() -> None:
+            raise IntegrityError(
+                "INSERT INTO events",
+                {},
+                RuntimeError("constraint violation"),
+            )
+
+        monkeypatch.setattr(session, "commit", fail_commit)
+        with pytest.raises(HTTPException) as error:
+            create_event_service(session, payload)
+
+    assert error.value.status_code == 409
+    assert error.value.detail["code"] == "EVENT_CODE_ALREADY_EXISTS"
 
 
 @pytest.mark.parametrize(

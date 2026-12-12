@@ -133,7 +133,7 @@ class EventCreate(EventFields):
 
 
 class EventUpdate(EventFields):
-    pass
+    model_config = ConfigDict(extra="forbid")
 
 
 class EventResponse(BaseModel):

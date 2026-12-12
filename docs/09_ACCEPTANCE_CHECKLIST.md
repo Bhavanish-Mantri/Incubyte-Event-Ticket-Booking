@@ -16,7 +16,8 @@ Status reflects repository inspection, automated test output, and documented man
 | Protected endpoints reject missing/invalid tokens | **PASS** — auth dependency and API tests. |
 | Admin endpoints reject normal users | **PASS** — backend role dependency and API tests. |
 | Event codes are unique on create/update | **PASS** — model constraints and event API tests. |
-| Editing event details preserves current inventory | **PASS** — update schema and UI omit `seats_available`; regression test covers booked inventory. |
+| Editing event details preserves current inventory | **PASS** — update schema and UI omit `seats_available`; regression tests cover booked inventory and reject update requests that attempt to set the field with HTTP 422. |
+| Event creation accepts configurable initial inventory | **PASS** — `EventCreate` still accepts the initial seat count; API test verifies it is stored. |
 | Concurrent admin seat additions do not overwrite each other | **PASS** — SQL atomic increment and synchronized lost-update regression test. |
 | Event creation/update rejects dates in the past | **PASS** — timezone-aware future-date validation and API regression tests. |
 | Upcoming event listing works | **PASS** — API and frontend tests; listing intentionally excludes past events. |
@@ -64,9 +65,9 @@ Status reflects repository inspection, automated test output, and documented man
 |---|---|
 | Tests were written before core backend implementation | **PARTIAL** — the phase instructions required test-first work and the test suite covers the requested behaviors, but a separate recorded red-run for every change is not retained. |
 | Red-Green-Refactor progression is visible in history | **PARTIAL** — implementation is split into descriptive phase commits; commit history alone does not prove each RED/GREEN/REFACTOR cycle. |
-| Backend suite passes | **PASS** — fresh-environment run: 69 passed, 0 failed; one existing Starlette/HTTPX deprecation warning. |
-| Backend coverage is measured | **PASS** — `pytest-cov`: 92% total application coverage (731 statements, 57 missed). |
-| Frontend suite passes | **PASS** — after clean `npm ci`, `npm test`: 28 passed in two files. |
+| Backend suite passes | **PASS** — latest run in the existing backend environment: 70 passed, 0 failed; 92% coverage run also reported the existing Starlette/HTTPX deprecation and SQLite connection resource warnings. Earlier fresh-environment run: 69 passed. |
+| Backend coverage is measured | **PASS** — latest `pytest-cov` run: 92% total application coverage (733 statements, 55 missed). |
+| Frontend suite passes | **PASS** — latest `npm test`: 28 passed in two files; clean `npm ci` was verified in the earlier fresh-install run. |
 | Python and frontend dependency audits pass | **PASS** — `python -m pip_audit` and `npm audit` each reported zero known advisories after updating vulnerable backend pins. |
 | Fresh dependency installation is verified | **PASS** — `npm ci` completed successfully; a fresh Python virtual environment was created and all backend requirements installed. |
 | Booking inventory and cancellation edge cases are tested | **PASS** — rollback, price snapshot, insufficient inventory, concurrent booking, and concurrent cancellation tests. |

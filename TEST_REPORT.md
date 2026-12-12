@@ -23,6 +23,22 @@ The backend warning was the existing Starlette/HTTPX TestClient deprecation; it 
 
 No push was made as part of this verification.
 
+## Final review-fix verification
+
+This verification was performed on the working tree based on `65ffe1a43edded825a76a167b150a87f32b49ca6`, before committing these changes. The backend run used the existing ignored `backend/.venv`; it was not a fresh environment.
+
+| Area | Command or check | Actual result |
+|---|---|---|
+| Regression test before fix | `backend/.venv/Scripts/python.exe -m pytest -q tests/test_events_api.py::test_event_update_rejects_seats_available` | **FAIL as expected** — the old endpoint returned HTTP 200 when `seats_available` was included in an event update. |
+| Focused behavior tests | Seven selected event and booking tests | **PASS** — 7 passed, including create-time inventory, 422 update rejection, inventory preservation, booking, and cancellation. |
+| Backend suite and coverage | From `backend/`: `.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing -q` | **PASS** — 70 passed, 0 failed; 92% coverage (733 statements, 55 missed). The run reported the existing Starlette/HTTPX deprecation warning and SQLite connection `ResourceWarning`s. |
+| Frontend tests | From `frontend/`: `npm test` | **PASS** — 2 test files, 28 tests passed. |
+| Frontend lint | From `frontend/`: `npm run lint` | **PASS** — oxlint exited successfully with no diagnostics. |
+| Frontend production build | From `frontend/`: `npm run build` | **PASS** — TypeScript and Vite succeeded; 43 modules transformed. |
+| Regression result after fix | Included in the focused and full backend runs | **PASS** — the update now returns HTTP 422 with `seats_available: is not allowed in event updates.` Event creation still accepts its initial seat count. |
+
+The README's local checkpoint-reference paragraph was removed; its dependency-audit statement and other security guidance remain. Its AI reflection now describes review, test-based verification, lessons learned, and future improvements. Complete historical AI conversation exports remain **NOT DONE**; recovered Copilot prompt extracts remain partial evidence.
+
 ### Test-first fix commit pairs
 
 | Regression-test commit | Implementation commit | Reproduced behavior before the fix |

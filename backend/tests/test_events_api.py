@@ -69,6 +69,12 @@ def event_payload(
     }
 
 
+def event_update_payload(*args, **kwargs) -> dict:
+    payload = event_payload(*args, **kwargs)
+    payload.pop("seats_available")
+    return payload
+
+
 def create_event(client: TestClient, token: str, **kwargs) -> dict:
     response = client.post(
         "/api/events",
@@ -112,7 +118,7 @@ def test_normal_user_cannot_create_update_delete_or_add_seats(auth_client) -> No
     )
     update_response = client.put(
         f"/api/events/{existing['id']}",
-        json=event_payload("CHANGED-001"),
+        json=event_update_payload("CHANGED-001"),
         headers=headers,
     )
     delete_response = client.delete(
@@ -227,7 +233,7 @@ def test_event_with_booking_cannot_be_updated_to_a_past_date(auth_client) -> Non
 
     response = client.put(
         f"/api/events/{event['id']}",
-        json=event_payload(
+        json=event_update_payload(
             event["event_code"],
             name="No Longer In The Future",
             date_time=datetime.now(UTC) - timedelta(minutes=1),
@@ -390,7 +396,7 @@ def test_admin_can_update_event_and_duplicate_code_is_rejected(auth_client) -> N
     token = create_admin_token(session_factory)
     first = create_event(client, token, event_code="EDIT-001")
     second = create_event(client, token, event_code="EDIT-002")
-    updated_payload = event_payload(
+    updated_payload = event_update_payload(
         "EDIT-001-UPDATED",
         name="Updated Event",
         ticket_price="250.00",
@@ -403,7 +409,7 @@ def test_admin_can_update_event_and_duplicate_code_is_rejected(auth_client) -> N
     )
     collision = client.put(
         f"/api/events/{second['id']}",
-        json=event_payload("EDIT-001-UPDATED"),
+        json=event_update_payload("EDIT-001-UPDATED"),
         headers=auth(token),
     )
 
@@ -428,10 +434,9 @@ def test_updating_event_details_does_not_restore_booked_seats(auth_client) -> No
 
     updated = client.put(
         f"/api/events/{event['id']}",
-        json=event_payload(
+        json=event_update_payload(
             event["event_code"],
             name="Renamed Event",
-            seats_available=10,
         ),
         headers=auth(admin_token),
     )
@@ -441,6 +446,32 @@ def test_updating_event_details_does_not_restore_booked_seats(auth_client) -> No
     assert updated.json()["seats_available"] == 6
     with session_factory() as session:
         assert session.get(Event, event["id"]).seats_available == 6
+
+
+def test_event_update_rejects_seats_available(auth_client) -> None:
+    client, session_factory = auth_client
+    admin_token = create_admin_token(session_factory)
+    event = create_event(client, admin_token, seats_available=10)
+
+    response = client.put(
+        f"/api/events/{event['id']}",
+        json=event_payload(
+            event["event_code"],
+            name="Renamed Event",
+            seats_available=99,
+        ),
+        headers=auth(admin_token),
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
+    assert response.json()["detail"] == (
+        "seats_available: is not allowed in event updates."
+    )
+    with session_factory() as session:
+        stored_event = session.get(Event, event["id"])
+        assert stored_event.name == event["name"]
+        assert stored_event.seats_available == 10
 
 
 def test_admin_can_delete_event_without_booking_history(auth_client) -> None:

@@ -101,6 +101,8 @@ async def handle_validation_exception(
             reason = "must be a valid date and time."
         elif error_type == "decimal_parsing":
             reason = "must be a valid decimal number."
+        elif error_type == "extra_forbidden":
+            reason = "is not allowed in event updates."
         else:
             reason = "is invalid."
         details.append(f"{field}: {reason}")

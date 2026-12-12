@@ -1,6 +1,6 @@
 # Final Assessment Acceptance Checklist
 
-Status reflects repository inspection, automated test output, and documented manual walkthroughs as of 2026-12-11. The source requirements are the assessment, [PRD](01_PRD.md), [TDD Test Plan](06_TDD_TEST_PLAN.md), and this project's delivery policy.
+Status reflects repository inspection, automated test output, and documented manual walkthroughs as of 2026-12-12. The source requirements are the assessment, [PRD](01_PRD.md), [TDD Test Plan](06_TDD_TEST_PLAN.md), and this project's delivery policy.
 
 `PASS` means evidence was observed; `PARTIAL` means there is an implementation or verification limitation; `NOT DONE` means a mandatory deliverable remains missing.
 
@@ -17,6 +17,7 @@ Status reflects repository inspection, automated test output, and documented man
 | Admin endpoints reject normal users | **PASS** — backend role dependency and API tests. |
 | Event codes are unique on create/update | **PASS** — model constraints and event API tests. |
 | Upcoming event listing works | **PASS** — API and frontend tests; listing intentionally excludes past events. |
+| Event descriptions are returned by the event API | **PARTIAL** — descriptions are not included in the current API response; this limitation is documented. |
 | Search by name and venue works | **PASS** — search/filter API and frontend tests. |
 | Category, date-range, and price-range filters work | **PASS** — schemas, service, and API tests; browser screenshot verifies combined name/category filtering. |
 | Admin can create, update, and delete eligible events | **PASS** — API tests and local admin walkthrough; deletion with history is rejected. |
@@ -61,9 +62,11 @@ Status reflects repository inspection, automated test output, and documented man
 | Red-Green-Refactor progression is visible in history | **PARTIAL** — implementation is split into descriptive phase commits; commit history alone does not prove each RED/GREEN/REFACTOR cycle. |
 | Backend suite passes | **PASS** — `pytest -q`: 59 passed; one Starlette/HTTPX deprecation warning. |
 | Frontend suite passes | **PASS** — `npm run test -- --reporter=dot`: 28 passed in two files. |
+| Python and frontend dependency audits pass | **PASS** — `python -m pip_audit` and `npm audit` each reported zero known advisories after updating vulnerable backend pins. |
+| Fresh dependency installation is verified | **PARTIAL** — backend pins installed successfully in the existing virtual environment; a new venv and frontend `npm ci` were not repeated in this pass. |
 | Booking inventory and cancellation edge cases are tested | **PASS** — rollback, price snapshot, insufficient inventory, concurrent booking, and concurrent cancellation tests. |
 | Git commits are frequent and descriptive | **PASS** — implementation and verification are split into phase commits. |
-| AI co-author trailers are present on AI-assisted commits | **PASS** — all nine existing commits were checked; final documentation commit will also include the required trailer. |
+| AI co-author trailers are present on AI-assisted commits | **PASS** — all commits on `master` were checked, including the dependency-fix and final documentation commits. |
 | Code is organized and maintainable | **PASS** — backend layers and frontend pages/services/components are separated; tests pass. |
 
 ## Submission and evidence
@@ -76,12 +79,13 @@ Status reflects repository inspection, automated test output, and documented man
 | Genuine screenshots are included | **PASS** — 15 application screenshots are under `screenshots/` and linked from the README. |
 | Actual test report is included | **PASS** — see [TEST_REPORT.md](../TEST_REPORT.md). |
 | Complete, unedited AI conversation exports are in `prompts/` | **NOT DONE** — exports could not be retrieved; [prompts/README.md](../prompts/README.md) gives manual recovery instructions. |
-| No secrets or credentials are committed | **PASS** — ignore rules, tracked-file scan, environment templates, documentation, and screenshots were checked. |
-| Public GitHub URL or verified Git bundle is available | **NOT DONE** — no Git remote is configured, and no bundle was created because mandatory AI exports are missing. |
+| No secrets or credentials are committed | **PARTIAL** — current `master` contains only placeholder environment templates, but a separate local agent-checkpoint ref contains an unverified 64-character JWT signing value in historical `.env.example` content. Treat it as exposed if used; see [TEST_REPORT.md](../TEST_REPORT.md). No history was rewritten. |
+| Public GitHub URL or verified Git bundle is available | **PARTIAL** — no remote is configured. A verified master-only bundle is available, but it is provisional: mandatory AI exports are missing and local agent-checkpoint refs are intentionally excluded. |
 | Optional deployed app was tested end-to-end | **PARTIAL** — no public deployment was created; local workflows were tested. Deployment is optional. |
 
 ## Outstanding before submission
 
 1. Export every assessment-related AI conversation in full and place the original exports in `prompts/`; do not use summaries as substitutes.
-2. Provide a public repository URL or create and verify a Git bundle after all required exports are included.
-3. If submission requires a deployment, deploy and verify it separately; deployment was optional in the assessment.
+2. Treat the JWT value in the local agent-checkpoint ref as compromised and rotate any deployment key that may have used it. Do not push or bundle all refs. Do not rewrite history without explicit approval.
+3. Use the verified master-only bundle only after adding the mandatory AI exports, or provide an authorized public repository URL after confirming exactly which refs will be shared.
+4. If submission requires a deployment, deploy and verify it separately; deployment was optional in the assessment.

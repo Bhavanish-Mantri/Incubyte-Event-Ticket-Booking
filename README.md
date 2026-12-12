@@ -180,7 +180,7 @@ The latest recorded command output, test counts, warnings, security checks, and 
 - Pydantic schemas validate and normalize inputs; ORM queries are parameterized.
 - CORS allows the configured frontend origin. Use HTTPS and a strong secret in any deployed environment.
 - The frontend stores the access token in `sessionStorage` and removes it on logout or an unauthorized response. JavaScript running in the origin can access this token; a cross-site scripting flaw would therefore be a residual risk.
-- No confirmed vulnerability was identified in the reviewed scope. The Python dependency advisory scan remains outstanding because `pip-audit` was unavailable; see [TEST_REPORT.md](TEST_REPORT.md).
+- The pinned backend dependency set currently has no known advisories in `pip-audit`; `npm audit` also reports none. A local, non-master agent-checkpoint ref contains an unverified 64-character JWT signing value in an old `.env.example` blob. It is not present in the current `master` history or the current environment templates. Treat it as exposed and rotate it if it was ever used; do not share all local refs. Details are in [TEST_REPORT.md](TEST_REPORT.md).
 
 ## Known limitations
 

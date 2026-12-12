@@ -1,87 +1,91 @@
 # Final Verification Report
 
-**Run date:** 2026-12-11 (local time, UTC+05:30)  
-**Code revision tested:** `5e6b889a4708ee874ed7256b900e3da813d8415c`  
-**Scope:** final automated regression run, local end-to-end walkthrough, dependency/repository checks, and review of security-relevant implementation. The documentation and screenshot changes in this delivery do not alter application code.
+**Run date:** 2026-12-12 (local time, UTC+05:30)
+**Application revision tested:** `b087c92` (`fix: update vulnerable backend dependencies`)
+**Scope:** final automated regression runs, Python and JavaScript dependency audits, repository/history hygiene, screenshot verification, and review of the submitted documentation. The manual end-to-end workflows below are carried forward from the Phase 8/9 verification; they were not repeated during this final pass.
 
 ## Environment
 
 - OS: Windows
-- Python: 3.13.2; installed test runtime packages: FastAPI 0.136.1, SQLAlchemy 2.0.49, Pydantic 2.13.4, pytest 9.1.1
+- Python: 3.13.2
+- Backend: FastAPI 0.168.0, Starlette 1.10.0, SQLAlchemy 2.0.38, Pydantic 2.10.6, PyJWT 2.15.1, python-multipart 0.0.34, pytest 9.2.0
 - Node.js: v24.16.0
 - npm: 11.13.0
-- Frontend build/test tools reported by the run: Vite 8.4.2, Vitest 5.1.2
+- Frontend: Vite 8.4.2, Vitest 5.1.2
 
-The final backend regression command used the available system Python packages, which are newer than some pins in `backend/requirements.txt`. The clean-setup workflow was also exercised during Phase 8 with an isolated temporary SQLite database; this final documentation pass did not reinstall the pinned backend requirements.
+The backend pinned requirements were installed into the existing ignored `backend/.venv` using `python -m pip install -r requirements.txt`. Installation succeeded. This was not a newly created virtual environment. Frontend dependencies were already present; `npm ci` was not repeated during this pass.
 
-## Automated regression results
+## Automated results
 
-| Area | Exact command | Result |
+Commands were run from the named project directories.
+
+| Area | Command | Actual result |
 |---|---|---|
-| Backend | From `backend/`: `pytest -q` | **PASS** — 59 passed, 0 failed, 1 warning; 24.31 seconds. |
-| Frontend tests | From `frontend/`: `npm run test -- --reporter=dot` | **PASS** — 2 test files, 28 tests passed; 8.00 seconds. |
-| Frontend lint | From `frontend/`: `npm run lint` | **PASS** — oxlint exited successfully with no diagnostics. |
-| Production build | From `frontend/`: `npm run build` | **PASS** — TypeScript build and Vite production build succeeded; 43 modules transformed. |
+| Backend tests | `cd backend; pytest -q` | **PASS** — 59 passed, 0 failed; 27.34 seconds. One warning. |
+| Frontend tests | `cd frontend; npm run test -- --reporter=dot` | **PASS** — 2 test files, 28 tests passed; 54.69 seconds. |
+| Frontend lint | `cd frontend; npm run lint` | **PASS** — oxlint exited successfully with no diagnostics. |
+| Frontend production build | `cd frontend; npm run build` | **PASS** — TypeScript and Vite succeeded; 43 modules transformed. |
+| Python dependency audit | `cd backend; python -m pip_audit` | **PASS** — `No known vulnerabilities found`; exit code 0. |
+| Frontend dependency audit | `cd frontend; npm audit --json` | **PASS** — 0 info, low, moderate, high, or critical advisories; exit code 0. |
 
-### Warning
+### Test warning
 
-Pytest emitted one `StarletteDeprecationWarning`: using `httpx` with `starlette.testclient` is deprecated and suggests `httpx2`. It did not fail tests. Coverage was not measured.
+Pytest emitted one `StarletteDeprecationWarning` from `fastapi.testclient`: using `httpx` with `starlette.testclient` is deprecated and suggests installing `httpx2`. Tests still passed. Coverage was not measured.
 
-## Manual end-to-end walkthroughs
+## Python dependency remediation
 
-These are manual local application checks, not a substitute for the automated suites.
+The first audit of the existing pinned backend environment reported 50 advisories across four packages: FastAPI/Starlette, PyJWT, python-multipart, and pytest. The affected direct pins were updated after checking the resolver compatibility requirements. FastAPI 0.168.0 resolves to Starlette 1.10.0 and accepts the project's installed Pydantic 2.10.6. The updated exact pins are FastAPI 0.168.0, PyJWT 2.15.1, python-multipart 0.0.34, and pytest 9.2.0. The full backend suite passed after installation, and the final `pip-audit` reports no known vulnerabilities.
 
-### User workflow
+## Manual end-to-end evidence
 
-- Registered and signed in with synthetic test data.
-- Browsed upcoming events, searched by name, applied a category filter, and opened event details.
-- Selected two tickets at ₹1,250 each; the server confirmed a ₹2,500 total and inventory changed from 100 to 98.
-- Opened My Bookings and booking details.
-- Confirmed cancellation, verified the booking became cancelled, and verified inventory returned to 100.
-- Phase 8 also verified repeat-cancellation rejection, unauthorized access/ownership behavior, and logout.
+These are previously recorded manual checks, not tests rerun on 2026-12-12.
 
-### Admin workflow
+- **User flow:** registration/login, upcoming events, search/category filtering, event details, two-ticket booking at ₹1,250 each, inventory decrease from 100 to 98, My Bookings and booking details, cancellation, and inventory restoration to 100. Earlier Phase 8 checks also covered repeat-cancellation rejection, unauthorized access/ownership, and logout.
+- **Admin flow:** secure CLI bootstrap, login, event creation/editing, seat addition, inventory changes, deletion without booking history, and rejection of deletion when booking history exists.
+- **Concurrency/integrity:** earlier backend tests cover insufficient inventory, rollback, price snapshots, concurrent booking, and concurrent/repeated cancellation. SQLite still limits write throughput.
 
-- Phase 8 verified secure admin bootstrap via the CLI, admin login, event creation/update, adding seats, inventory changes, successful deletion without booking history, and deletion rejection when booking history exists.
-- Phase 9 repeated the local UI create/edit workflow against the temporary database. The genuine screenshots show event management and populated create/edit forms.
+All 15 expected screenshots exist as valid PNG files, have non-zero dimensions, and their README links resolve. They were visually inspected in the earlier evidence pass and show the genuine application with synthetic data; no password, access token, or private user information was visible.
 
-The screenshots use synthetic users and event records in an isolated temporary database. For clean full-page captures, the sticky header was placed in normal document flow at capture time; the application data and page content were not altered.
+## Security and repository review
 
-## Security and repository checks
+Reviewed password hashing, JWT configuration/expiry, protected routes and role checks, booking ownership, registration role assignment, schema validation, ORM query use, response fields, CORS, frontend token handling, environment templates, ignore rules, tracked paths, screenshot content, and Git refs.
 
 | Check | Result |
 |---|---|
-| Password hashing and verification | Argon2 via `pwdlib` in `backend/app/utils/security.py`. |
-| JWT configuration | Signing key is environment-configured; token creation/decoding rejects keys shorter than 32 characters and validates expiry and required claims. Default configured lifetime is 60 minutes. |
-| Protected routes, admin authorization, booking ownership | Dependencies and API tests enforce authentication, current database role, and booking ownership. Admins do not gain another user's cancellation rights. |
-| Registration and input validation | Registration schema does not accept a role; Pydantic schemas normalize/validate inputs, integer quantities, price precision, and ranges. |
-| SQL injection review | SQLAlchemy ORM queries are used for application data access; no user-interpolated raw SQL query was found in the reviewed backend. |
-| Sensitive responses and CORS | Response schemas omit password hashes. CORS is restricted to the configured frontend origin. |
-| Frontend session handling | Bearer token is held in `sessionStorage`, removed on logout and 401; it remains accessible to scripts running in the origin, so an XSS issue would expose it. No confirmed XSS issue was identified in the reviewed scope. |
-| Frontend dependency audit | `npm audit` — 0 vulnerabilities reported. |
-| Python dependency audit | `pip-audit` is unavailable in this environment; Python package advisory coverage remains outstanding. |
-| Environment files and tracked data | `.env`, `backend/.env`, `frontend/.env.local`, databases, virtual environments, `node_modules`, and build output are ignored. The tracked environment templates contain placeholders/public URLs only. |
-| Screenshots and documentation | Visual review found synthetic test names/events only; no passwords, tokens, or real personal data were visible. |
-| Git trailers | All nine existing commits were checked for the required Copilot co-author trailer. The final documentation commit will include it as well. |
+| Password hashing and verification | Argon2 via `pwdlib`. |
+| JWT configuration | Environment-configured key; key length, expiry, signature, and required claims are checked. Default lifetime is 60 minutes. |
+| Authentication, admin authorization, and booking ownership | Backend dependencies and tests enforce the relevant roles and owner checks. |
+| Registration/input validation | Registration does not accept a role; Pydantic schemas validate and normalize inputs. |
+| SQL injection review | Application data access uses SQLAlchemy ORM queries; no interpolated user-controlled raw query was found in the reviewed backend. |
+| Sensitive API data and CORS | Response schemas omit password hashes; CORS is restricted to the configured frontend origin. |
+| Frontend session | Bearer token is held in `sessionStorage` and removed on logout/401. Same-origin scripts can read it; XSS remains a residual risk. |
+| Current dependency audits | `pip-audit` and `npm audit` both report zero known advisories after the updates above. |
+| Current tracked environment files | Only `.env.example` and `frontend/.env.example` are tracked. Both current templates contain placeholders/public URLs; no real `.env`, database, venv, `node_modules`, cache, or build output is tracked. |
+| Screenshots | 15 valid PNGs and README links verified; visual review found no secrets or private information. |
+| Git trailers | All 11 commits on `master`, including the dependency-fix commit, include the required Copilot co-author trailer. |
 
-### Findings summary
+### Historical credential finding
 
-No confirmed vulnerabilities were identified in the reviewed scope. This is not a guarantee of vulnerability-free software; the unavailable Python dependency audit and untested production deployment remain limitations.
+The current `master` history contains the placeholder environment template. However, a separate local host-managed agent-checkpoint ref (`refs/agents/.../checkpoints/turn/3`, commit `7f38935`) contains an unmarked 64-character JWT signing value in a historical `.env.example` at line 3. Its use outside that template cannot be established from the repository. The value is not reproduced here. Treat it as compromised and rotate any signing key that may have used it. No history was rewritten. Do not push or bundle all refs; use only the reviewed `master` branch for a provisional bundle. This is not a vulnerability-free or secret-free finding for the complete local Git object/ref store.
 
 | # | Severity | File | Lines | Vulnerability | Confidence |
 |---|----------|------|-------|---------------|------------|
-| — | — | — | — | No confirmed vulnerabilities in the reviewed scope. | — |
+| 1 | 🟠 HIGH | `.env.example` (local agent checkpoint ref; not `master`) | 3 | Unmarked JWT signing value exists in a non-master checkpoint ref; rotate if it was ever used and exclude that ref from any sharing. | 8/10 |
 
-## Clean setup
+No public Git remote is configured. No push was made.
 
-The README setup sequence was checked against the actual environment variables, CLI, scripts, and startup behavior. The application was exercised against fresh temporary SQLite databases, including schema initialization, admin bootstrap, service startup, and user/admin workflows. A clean dependency reinstall with `pip install -r requirements.txt` and `npm ci` was not repeated in this final verification session; therefore, package-install reproducibility is not claimed as independently reverified here. No existing development database was overwritten.
+## Setup verification and remaining limitations
 
-## Known limitations and outstanding work
+The pinned backend install completed and its tests passed. Earlier Phase 8 verification used a fresh temporary SQLite database for schema initialization, admin bootstrap, and application workflows. This final pass did not recreate the virtual environment or rerun `npm ci`; clean dependency installation is therefore only partially reverified. The existing local database was not deleted or overwritten.
 
-- The event listing/search API returns upcoming events only.
-- Event descriptions are not present in the current event API response.
+Known limitations:
+
+- Event list/search returns upcoming events only.
+- Event descriptions are not included in the current API response.
 - SQLite write locking limits concurrent write throughput and does not provide distributed concurrency guarantees.
 - Payment/refunds, QR tickets, and email/SMS notifications are out of scope.
-- `pip-audit` could not run; Python dependency advisories were not checked.
-- Complete, unedited AI conversation exports are not available in this workspace. They remain a mandatory manual submission action; see `prompts/README.md`.
-- No public Git remote is configured, and no Git bundle was created while mandatory exports remain missing.
+- Frontend access tokens use `sessionStorage`.
+- Responsive-device and assistive-technology coverage is partial.
+- Separate evidence for every TDD red/green/refactor cycle is incomplete.
+- Complete, unedited AI conversation exports are absent from `prompts/`; see [prompts/README.md](prompts/README.md). This mandatory deliverable remains **NOT DONE**.
+- No public Git remote exists. Any local bundle is provisional until the genuine AI conversation exports are added.

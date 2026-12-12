@@ -78,7 +78,7 @@ Status reflects repository inspection, automated test output, and documented man
 | README contains the exact `My AI Usage` heading | **PASS** — present in [README](../README.md). |
 | Genuine screenshots are included | **PASS** — 15 application screenshots are under `screenshots/` and linked from the README. |
 | Actual test report is included | **PASS** — see [TEST_REPORT.md](../TEST_REPORT.md). |
-| Complete, unedited AI conversation exports are in `prompts/` | **NOT DONE** — exports could not be retrieved; [prompts/README.md](../prompts/README.md) gives manual recovery instructions. |
+| Complete, unedited AI conversation exports are in `prompts/` | **NOT DONE** — prompt/response evidence from one local Copilot session is now in `prompts/vscode-copilot/`, but it omits tool interactions and is not a complete export. Other AI-session exports remain unverified; see [prompts/README.md](../prompts/README.md). |
 | No secrets or credentials are committed | **PARTIAL** — current `master` contains only placeholder environment templates, but a separate local agent-checkpoint ref contains an unverified 64-character JWT signing value in historical `.env.example` content. Treat it as exposed if used; see [TEST_REPORT.md](../TEST_REPORT.md). No history was rewritten. |
 | Public GitHub URL or verified Git bundle is available | **PARTIAL** — no remote is configured. A verified master-only bundle is available, but it is provisional: mandatory AI exports are missing and local agent-checkpoint refs are intentionally excluded. |
 | Optional deployed app was tested end-to-end | **PARTIAL** — no public deployment was created; local workflows were tested. Deployment is optional. |

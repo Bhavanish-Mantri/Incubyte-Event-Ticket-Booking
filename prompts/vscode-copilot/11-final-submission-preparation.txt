@@ -1,0 +1,386 @@
+Evidence record: local VS Code Copilot project session, turn 11
+The original user prompt below is preserved from the local turn record. The available assistant response is reproduced below with its machine-specific session-state path redacted. This is not a complete conversation export.
+
+=== ORIGINAL USER PROMPT ===
+# FINAL MASTER PROMPT — INCUBYTE EVENT TICKET BOOKING SYSTEM SUBMISSION
+The Incubyte Event Ticket Booking System has completed Phases 0–9.
+
+The application is implemented, tested, documented, and committed.
+
+Your task is to perform the **FINAL SUBMISSION PREPARATION**. Do not add new application features, rewrite working code, or unnecessarily refactor the project.
+
+Your objective is to make the repository fully compliant with the original assessment requirements and prepare a verified submission.
+
+## Existing project status
+Latest known documentation commit:
+
+`e4c9bd1b52d913d4176eec174de57e3147a54945`
+
+Commit message:
+
+`docs: finalize assessment documentation and submission evidence`
+
+Latest reported verification:
+
+Backend:
+
+- pytest: 59 passed.
+Frontend:
+
+- Tests: 28 passed.
+- Lint: passed.
+- Production build: passed.
+Security:
+
+- npm audit: zero known vulnerabilities.
+- Python dependency audit: outstanding because pip-audit was unavailable.
+Evidence:
+
+- 15 genuine screenshots already exist in screenshots/.
+- README.md, TEST_REPORT.md, acceptance checklist, and prompts/README.md have been updated.
+- Complete, unedited AI conversation exports are still missing.
+Known limitations:
+
+- Event listing is upcoming-only.
+- Event descriptions are not provided by the current API.
+- SQLite write locking limits high-throughput concurrency.
+- Payment functionality is out of scope.
+- Frontend access tokens are stored in sessionStorage.
+- Responsive-device coverage is partial.
+- Evidence of every TDD red/green cycle is partial.
+
+---
+
+# TASK 1 — INSPECT THE ORIGINAL ASSESSMENT
+Read the original assessment document and all relevant project documentation.
+
+Inspect:
+
+- README.md
+- TEST_REPORT.md
+- docs/
+- prompts/README.md
+- screenshots/
+- Acceptance checklist
+- .gitignore
+- .env.example
+- Backend configuration
+- Frontend configuration
+Create a requirement-by-requirement comparison against the original assessment.
+
+Do not assume the current documentation is correct without checking the actual repository.
+
+Identify every missing requirement.
+
+# TASK 2 — VERIFY REPOSITORY SECURITY
+Inspect the complete Git working tree and repository history.
+
+Verify:
+
+- No real .env files are tracked.
+- No JWT signing secrets are committed.
+- No passwords, access tokens, API keys, or private credentials are committed.
+- .env.example contains placeholders only.
+- Virtual environments are excluded.
+- node_modules is excluded.
+- Local databases and personal data are excluded.
+- Cache files and unnecessary generated files are excluded.
+- Screenshots do not expose sensitive information.
+Check recent and relevant Git history for accidental secret exposure.
+
+If a real secret was committed, report it immediately and recommend rotation. Do not claim that deleting it from the latest file removes it from Git history.
+
+Do not modify or rewrite Git history without explicit approval.
+
+# TASK 3 — PYTHON DEPENDENCY SECURITY AUDIT
+Activate the existing backend virtual environment.
+
+Check whether pip-audit is available.
+
+If unavailable, install it using:
+
+python -m pip install pip-audit
+
+Run:
+
+python -m pip_audit
+
+Record the actual results in TEST_REPORT.md.
+
+If vulnerabilities are identified:
+
+- Investigate the affected packages.
+- Check compatibility before upgrading.
+- Do not blindly upgrade every dependency.
+- Run the full backend test suite after any changes.
+- Document unresolved advisories honestly.
+Do not claim zero vulnerabilities unless the audit actually confirms that result.
+
+# TASK 4 — VERIFY ALL 15 SCREENSHOTS
+Inspect the screenshots directory.
+
+Expected evidence includes:
+
+1. registration
+2. login
+3. event listing
+4. search/filter
+5. event details
+6. ticket selection
+7. booking confirmation
+8. My Bookings
+9. booking details
+10. cancellation confirmation
+11. cancelled booking
+12. admin management
+13. event creation
+14. event editing
+15. inventory restored
+Verify that:
+
+- All files exist.
+- Images open correctly.
+- Screenshots show genuine application interfaces.
+- No secrets or private information are exposed.
+- README links point to the correct filenames.
+Do not generate fake screenshots or replace genuine screenshots with mockups.
+
+If a screenshot is missing, report it and explain how to capture it from the running application.
+
+# TASK 5 — AI CONVERSATION EXPORTS
+This is a mandatory outstanding assessment requirement.
+
+Inspect prompts/README.md and the original assessment policy.
+
+Determine exactly which complete, unedited AI conversation exports are required.
+
+Check whether genuine exports are already available in the project or accessible workspace.
+
+If actual exports are unavailable:
+
+- Do not invent conversations.
+- Do not create summaries and label them as complete exports.
+- Do not generate fictional Antigravity or ChatGPT transcripts.
+- Do not silently omit required conversations.
+Instead:
+
+1. Document the missing exports in prompts/README.md.
+2. Provide exact instructions for manually exporting the ChatGPT conversations.
+3. Explain how to export relevant Antigravity conversations if required.
+4. Specify the exact directory and filenames where the user must place them.
+5. Leave the requirement marked NOT DONE until genuine exports are added.
+Preserve original conversation content without editing.
+
+# TASK 6 — VERIFY AI USAGE DOCUMENTATION
+Inspect the exact README heading:
+
+My AI Usage
+
+Verify that it accurately explains:
+
+- How AI tools were used.
+- Which development tasks were AI-assisted.
+- How generated code was reviewed.
+- How tests were used to verify generated code.
+- How debugging and implementation decisions were validated.
+Do not exaggerate independent contributions or hide AI involvement.
+
+# TASK 7 — FINAL AUTOMATED TESTS
+Run the actual tests from the correct directories.
+
+Backend:
+
+cd backend
+pytest -q
+
+Frontend:
+
+cd frontend
+npm run test -- --reporter=dot
+npm run lint
+npm run build
+
+Record:
+
+- Exact commands.
+- Actual results.
+- Test counts.
+- Warnings.
+- Build results.
+- Any failures.
+Do not fabricate results.
+
+Do not delete or weaken tests to obtain a passing result.
+
+# TASK 8 — FINAL ACCEPTANCE CHECKLIST
+Compare every original assessment requirement with actual evidence.
+
+Use exactly these statuses:
+
+PASS — Implemented and verified.
+
+PARTIAL — Implemented but not fully verified or subject to a documented limitation.
+
+NOT DONE — Mandatory requirement remains incomplete.
+
+For every PARTIAL or NOT DONE item, explain the remaining action.
+
+Pay particular attention to:
+
+- Complete AI conversation exports.
+- Genuine screenshots.
+- TDD evidence.
+- Responsive-device coverage.
+- Security audit.
+- README.
+- Test report.
+- Git submission format.
+
+# TASK 9 — FINAL DOCUMENTATION
+Update only documentation that is demonstrably inaccurate or incomplete.
+
+Ensure:
+
+- README instructions match actual commands.
+- TEST_REPORT contains actual latest results.
+- prompts/README contains manual export instructions.
+- Acceptance checklist reflects the real status.
+- Known limitations are clearly documented.
+- No fabricated evidence exists.
+Keep the project concise and professional.
+
+# TASK 10 — GIT VERIFICATION
+Run:
+
+git status
+git log --oneline -10
+git remote -v
+
+Verify:
+
+- Latest commits exist.
+- AI-assisted commits have the required Copilot co-author trailer.
+- The working tree is clean after your changes.
+- No secrets or unnecessary files are staged.
+If documentation or configuration changes are needed, commit them separately with:
+
+docs: complete final submission verification
+
+Include the required Copilot co-author trailer.
+
+Do not create an empty commit.
+
+Do not push to GitHub without confirming the configured remote and target repository.
+
+# TASK 11 — PREPARE SUBMISSION BUNDLE
+After all available verification is complete, prepare a clean Git submission bundle if the assessment permits it.
+
+Include:
+
+- Complete application source code.
+- README.md.
+- docs/.
+- screenshots/.
+- TEST_REPORT.md.
+- prompts/ with genuine AI conversation exports if available.
+- Required configuration templates.
+Exclude:
+
+- .env files with real secrets.
+- node_modules.
+- Virtual environments.
+- Local databases containing personal data.
+- Caches and temporary files.
+If the required AI conversation exports are missing, do not label the bundle as final or submission-ready.
+
+If appropriate, create:
+
+Incubyte-Event-Ticket-Booking.bundle
+
+Verify it using:
+
+git bundle verify Incubyte-Event-Ticket-Booking.bundle
+
+Only report success if the verification command succeeds.
+
+If the original assessment requires a public GitHub repository instead, explain the exact push procedure. Do not push without authorization.
+
+# TASK 12 — FINAL REPORT
+At the end, provide a concise but complete report containing:
+
+1. Repository inspection results.
+2. Security audit results.
+3. Python dependency audit results.
+4. Screenshot verification results.
+5. AI conversation export status.
+6. Backend test results.
+7. Frontend test, lint and build results.
+8. Final acceptance checklist.
+9. Git working-tree status.
+10. Commit hash if a new commit was created.
+11. Submission bundle location and verification status, if created.
+12. Exact manual actions still required from me.
+
+## STRICT RULES
+
+- Do not fabricate evidence.
+- Do not fabricate AI conversation exports.
+- Do not fabricate test results.
+- Do not create fake screenshots.
+- Do not claim a missing requirement is complete.
+- Do not delete working application features.
+- Do not unnecessarily modify backend or frontend business logic.
+- Do not expose real secrets.
+- Do not push to GitHub without permission.
+- Do not claim submission readiness while mandatory requirements remain incomplete.
+**Final objective:** Deliver a verified, clean, assessment-compliant submission and clearly identify anything that still requires my manual action.
+
+=== AVAILABLE ASSISTANT RESPONSE ===
+## Final verification
+
+### Repository and security
+
+- The current `master` branch has 103 tracked files. No real `.env`, database, virtual environment, `node_modules`, cache, or build output is tracked. Current environment templates contain placeholders/public URLs.
+- **A potential exposed signing key remains in local Git state:** an unverified 64-character JWT value appears on line 3 of `.env.example` in a host-managed, non-`master` agent-checkpoint ref (`7f38935`). It is not in `master` history. Treat it as compromised and rotate any signing key that may have used it. I did not rewrite history or push; the bundle below excludes those refs.
+- Password hashing, JWT configuration/expiry, protected routes and role checks, booking ownership, validation, ORM query use, response fields, CORS, and frontend token handling were reviewed. `sessionStorage` remains accessible to same-origin scripts, so XSS is a residual risk. No additional application-code vulnerabilities were identified in the checks performed.
+- Initial `pip-audit` found 50 advisories across four packages. I updated the backend pins; the final Python and npm audits each report **zero known advisories**. This does not resolve the historical-key risk.
+- No remote is configured. No push was made.
+
+| # | Severity | File | Lines | Vulnerability | Confidence |
+|---|----------|------|-------|---------------|------------|
+| 1 | 🟠 HIGH | `.env.example` (local agent-checkpoint ref) | 3 | Unverified JWT signing value appears in a non-master checkpoint ref; rotate it if it was ever used and exclude that ref from sharing. | 8/10 |
+
+### Tests and evidence
+
+| Command | Result |
+|---|---|
+| `pytest -q` | **59 passed**, 0 failed; one Starlette deprecation warning |
+| `npm run test -- --reporter=dot` | **28 passed**, 2 test files |
+| `npm run lint` | **Passed** |
+| `npm run build` | **Passed**, 43 modules transformed |
+| `python -m pip_audit` | **No known vulnerabilities found** |
+| `npm audit --json` | **0 advisories** |
+
+The 15 expected screenshots exist as valid PNGs, README links resolve, and visual inspection found no visible credentials or private data:
+
+[01-registration-page.png](D:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/screenshots/01-registration-page.png), [02-login-page.png](D:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/screenshots/02-login-page.png), [03-event-listing.png](D:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/screenshots/03-event-listing.png), [04-event-search-filter.png](D:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/screenshots/04-event-search-filter.png), [05-event-details.png](D:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/screenshots/05-event-details.png), [06-booking-quantity.png](D:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/screenshots/06-booking-quantity.png), [07-booking-confirmation.png](D:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/screenshots/07-booking-confirmation.png), [08-my-bookings.png](D:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/screenshots/08-my-bookings.png), [08a-booking-details.png](D:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/screenshots/08a-booking-details.png), [09-booking-cancellation.png](D:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/screenshots/09-booking-cancellation.png), [10-booking-cancelled.png](D:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/screenshots/10-booking-cancelled.png), [11-admin-event-management.png](D:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/screenshots/11-admin-event-management.png), [12-admin-event-creation.png](D:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/screenshots/12-admin-event-creation.png), [13-admin-event-editing.png](D:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/screenshots/13-admin-event-editing.png), [14-inventory-restored.png](D:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/screenshots/14-inventory-restored.png).
+
+Manual user/admin workflow results are carried forward from the Phase 8/9 report; they were **not repeated in this pass**. See [TEST_REPORT.md](D:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/TEST_REPORT.md).
+
+### Exports, acceptance, and Git
+
+- Complete, unedited AI conversation exports remain **NOT DONE**. [prompts/README.md](D:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/prompts/README.md) now gives steps for Copilot Chat, ChatGPT, and Antigravity exports. Do not submit summaries in their place.
+- The checklist marks the missing exports **NOT DONE**; responsive-device coverage, TDD red/green evidence, clean dependency installation, and repository provenance are **PARTIAL**. Core workflows, screenshots, tests, and current dependency audits are **PASS**. See [docs/09_ACCEPTANCE_CHECKLIST.md](D:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/docs/09_ACCEPTANCE_CHECKLIST.md).
+- Working tree is clean. All 12 commits on `master` have the required Copilot co-author trailer. No remote is configured.
+- Commits created:
+  - `b087c92` — `fix: update vulnerable backend dependencies`
+  - `6dc0e89` — `docs: complete final submission verification`
+- A **provisional, incomplete** master-only bundle was created and `git bundle verify` succeeded. It excludes the agent-checkpoint refs and does not contain the missing AI exports. Bundle location: [local session-state path redacted].
+
+### Remaining manual actions
+
+1. Export every actual assessment-related AI conversation in full and add the originals under `prompts/`.
+2. Determine whether the historical JWT value was ever used; rotate any affected deployment key. Do not share all local refs.
+3. After adding exports, create and verify a replacement bundle. The current bundle is **not submission-ready**.
+4. If required, rerun setup from a fresh backend environment and with `npm ci`; this pass used the existing environments.
+5. Supply any available TDD-cycle evidence and confirm assessment receipt-date provenance if those items are required for acceptance.

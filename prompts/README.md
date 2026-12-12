@@ -2,6 +2,8 @@
 
 This directory does not yet contain the complete, unedited AI conversation exports required by the assessment. This README is a recovery guide, not a transcript or substitute. The available workspace did not provide genuine full exports, so no conversations have been reconstructed or summarized here. The requirement remains **NOT DONE**.
 
+The subfolder [`vscode-copilot/`](vscode-copilot/) contains original prompt text and available final-response text recovered from the local Copilot session record. These are text extracts, not byte-for-byte platform exports; line endings and trailing whitespace are normalized and one machine-specific response path is redacted. Those files are explicitly **prompt/response evidence only**, not complete conversation exports; they omit tool calls/results and other session details.
+
 ## What must be exported
 
 The assessment requires every AI session used for this project, including relevant unsuccessful attempts and tool exchanges, from each AI tool used. Add the complete Copilot SDK/VS Code, ChatGPT, and Antigravity sessions that were actually used. Do not create sessions that did not happen, and do not omit relevant exchanges.

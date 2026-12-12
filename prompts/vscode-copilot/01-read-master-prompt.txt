@@ -1,0 +1,8 @@
+Evidence record: local VS Code Copilot project session, turn 0
+The fields below preserve the user message and available assistant response text from the local turn record. This is not a complete conversation export.
+
+=== ORIGINAL USER PROMPT ===
+read [10_ANTIGRAVITY_MASTER_PROMPT.md](file:///d%3A/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/docs/10_ANTIGRAVITY_MASTER_PROMPT.md)
+
+=== AVAILABLE ASSISTANT RESPONSE ===
+Read [10_ANTIGRAVITY_MASTER_PROMPT.md](/d:/Incubyte/Incubyte_Event_Ticket_Booking_Antigravity_Pack/docs/10_ANTIGRAVITY_MASTER_PROMPT.md). It directs starting with repository-wide inspection, then Phase 0 and Phase 1 before proceeding incrementally.

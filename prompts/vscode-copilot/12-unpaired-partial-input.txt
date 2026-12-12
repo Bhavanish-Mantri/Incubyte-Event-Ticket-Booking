@@ -1,0 +1,5 @@
+Evidence record: local VS Code Copilot project session, turn 1
+This entry is copied from the local session-store user_message field. The assistant_response field was NULL. It is not present as a prompt in the available conversation transcript and is retained here only to disclose the unpaired local record.
+
+=== UNPAIRED LOCAL USER INPUT ===
+gi

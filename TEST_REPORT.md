@@ -87,5 +87,5 @@ Known limitations:
 - Frontend access tokens use `sessionStorage`.
 - Responsive-device and assistive-technology coverage is partial.
 - Separate evidence for every TDD red/green/refactor cycle is incomplete.
-- Complete, unedited AI conversation exports are absent from `prompts/`; see [prompts/README.md](prompts/README.md). This mandatory deliverable remains **NOT DONE**.
+- `prompts/vscode-copilot/` now contains 11 original prompt texts with available assistant response text from one local session. These are not complete conversation exports; full, unedited AI histories remain absent from `prompts/`. See [prompts/README.md](prompts/README.md). This mandatory deliverable remains **NOT DONE**.
 - No public Git remote exists. Any local bundle is provisional until the genuine AI conversation exports are added.

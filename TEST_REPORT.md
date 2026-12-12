@@ -22,6 +22,18 @@ The backend warnings include the existing Starlette/HTTPX TestClient deprecation
 
 The regression tests and their corresponding backend fixes are already separate commits on `master`. No push was made as part of this verification.
 
+### Test-first fix commit pairs
+
+| Regression-test commit | Implementation commit | Reproduced behavior before the fix |
+|---|---|---|
+| `198bae4` | `2b2f6c5` | Editing an unrelated event field after booking restored the old seat count; the edit form submitted stale inventory. |
+| `e753988` | `a0657fc` | Concurrent seat additions lost one update (observed final inventory 15 rather than 18). |
+| `b45c30b` | `982669c` | Past event creation and moving an event date into the past were accepted. |
+| `db6d386` | `c5991ef` | Invalid ticket quantities received a generic validation message rather than a field-specific reason. |
+| `6706df0` | `135e88a` | Duplicate event-code handling failed when the database error text did not contain SQLite-specific wording. |
+
+Each regression-test commit precedes its implementation commit on `master`. The individual red-run console transcripts are not stored as separate repository artifacts; this table records the tested sequence and observed failure modes without presenting a transcript as retained evidence.
+
 ## Previous verification record
 
 **Run date:** 2026-12-12 (local time, UTC+05:30)

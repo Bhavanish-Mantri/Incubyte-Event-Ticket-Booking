@@ -165,6 +165,55 @@ def test_invalid_event_data_is_rejected(auth_client, payload: dict) -> None:
         assert session.query(Event).count() == 0
 
 
+def test_past_event_creation_is_rejected(auth_client) -> None:
+    client, session_factory = auth_client
+    token = create_admin_token(session_factory)
+
+    response = client.post(
+        "/api/events",
+        json=event_payload(
+            "PAST-CREATE-001",
+            date_time=datetime.now(UTC) - timedelta(minutes=1),
+        ),
+        headers=auth(token),
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
+    with session_factory() as session:
+        assert session.query(Event).count() == 0
+
+
+def test_event_with_booking_cannot_be_updated_to_a_past_date(auth_client) -> None:
+    client, session_factory = auth_client
+    admin_token = create_admin_token(session_factory)
+    user_token = create_user_token(client)
+    event = create_event(client, admin_token, seats_available=4)
+    booking = client.post(
+        f"/api/events/{event['id']}/book",
+        json={"tickets": 1},
+        headers=auth(user_token),
+    )
+    assert booking.status_code == 201
+
+    response = client.put(
+        f"/api/events/{event['id']}",
+        json=event_payload(
+            event["event_code"],
+            name="No Longer In The Future",
+            date_time=datetime.now(UTC) - timedelta(minutes=1),
+        ),
+        headers=auth(admin_token),
+    )
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
+    with session_factory() as session:
+        stored_event = session.get(Event, event["id"])
+        assert stored_event.date_time > datetime.now(UTC)
+        assert stored_event.seats_available == 3
+
+
 def test_authenticated_user_lists_upcoming_events_and_retrieves_details(auth_client) -> None:
     client, session_factory = auth_client
     admin_token = create_admin_token(session_factory)

@@ -1,8 +1,18 @@
 # AI Conversation History — Outstanding
 
-This directory does not yet contain the complete, unedited AI conversation exports required by the assessment. This README is a recovery guide, not a transcript or substitute. The available workspace did not provide genuine full exports, so no conversations have been reconstructed or summarized here. The requirement remains **NOT DONE**.
+The assessment's complete historical AI conversation export requirement remains **NOT DONE**. This README is a recovery guide, not a transcript or substitute. No conversations have been reconstructed or summarized.
 
 The subfolder [`vscode-copilot/`](vscode-copilot/) contains original prompt text and available final-response text recovered from the local Copilot session record. These are text extracts, not byte-for-byte platform exports; line endings and trailing whitespace are normalized and one machine-specific response path is redacted. Those files are explicitly **prompt/response evidence only**, not complete conversation exports; they omit tool calls/results and other session details.
+
+## Reviewed Copilot JSON evidence
+
+The uploaded Copilot-style JSON was parseable and contained 20 request records. All records had prompt text, response items, unique request and response IDs, and timestamps; the request timestamps are chronological. The response arrays contain 1,344 serialized tool-invocation items. Timestamps span 2026-12-11 12:13:04 UTC through 2026-12-12 20:36:53 UTC.
+
+There is no dedicated session-ID field. A session-state UUID does appear in file paths, but that does not establish session boundaries; the number and boundaries of underlying sessions cannot be confirmed. Its structure and content look like an actual Copilot chat-history export, but provenance and completeness cannot be independently established. It is evidence for one supplied export only, not proof of all Copilot history.
+
+The uploaded original was left unchanged and is not included in this repository because it contains two signed-token-like matches in a tool-output record, password/access-token assignments, email addresses, and local Windows paths (including a user-profile path). Instead, [`github-copilot-chat-history-redacted.json`](github-copilot-chat-history-redacted.json) is provided as a **modified redacted derivative**, not an original or unedited export. A follow-up scan replaced 49 literal/decoded matches of the local username across 28 string values; a case-insensitive search of the current derivative returns no matches. Credential and email residual scans passed. The absolute-path scan still reports 1,946 path-like matches, including a session-state UUID in file-path strings, so the derivative still contains local path metadata and must not be described as fully path-scrubbed. Its JSON content was reserialized. It must not be described as a complete or unmodified history export.
+
+Original ChatGPT conversation exports: **NOT DONE**. Original Antigravity conversation exports: **NOT DONE**.
 
 ## What must be exported
 

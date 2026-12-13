@@ -56,7 +56,7 @@ frontend/
   src/
     auth/  components/  pages/  services/  test/  types/
 docs/                 Assessment requirements and implementation specifications
-prompts/              Original prompt evidence; complete AI conversation exports remain outstanding
+prompts/              Copilot prompt extracts and a redacted chat export; full history remains outstanding
 reference/            Supplied assessment document
 screenshots/          Genuine screenshots of the running application
 TEST_REPORT.md        Final automated and manual verification results
@@ -190,7 +190,7 @@ The latest recorded command output, test counts, warnings, security checks, and 
 - SQLite write locking limits concurrent write throughput and does not provide distributed concurrency guarantees.
 - There is no payment processing, refund handling, QR ticket, or email/SMS notification functionality.
 - Schema creation uses SQLAlchemy metadata; there is no migration framework yet.
-- The assessment's complete, unedited AI conversation export requirement remains **NOT DONE**. The app code and prompt evidence do not replace those missing exports; see [prompts/README.md](prompts/README.md).
+- The assessment's complete AI conversation export requirement remains **NOT DONE**. A reviewed Copilot JSON export is available only as a separately redacted derivative. It has no dedicated session-ID field, though a session-state UUID appears in file paths, and it does not establish complete Copilot history. Original ChatGPT and Antigravity exports remain **NOT DONE**. See [prompts/README.md](prompts/README.md).
 
 ## Screenshots
 
@@ -224,4 +224,4 @@ AI assistance accelerated implementation, debugging, test creation, and document
 
 Generated suggestions were treated as proposals: I checked them against the existing API and data model, inspected the diff, and relied on targeted and full test runs to validate behavior. In a future project, I would work in smaller test-first slices and preserve complete AI interaction records—including tool exchanges—as I go. The recovered prompt extracts are useful evidence, but they do not replace full conversation exports.
 
-The assessment's complete, unedited AI conversation export requirement remains **NOT DONE**. The 11 recovered VS Code Copilot prompt texts and available response texts in [prompts/vscode-copilot/](prompts/vscode-copilot/) are evidence extracts from one local session, not a complete conversation export: tool interactions and other session details are absent. They do not establish that all sessions from every tool have been recovered. See [prompts/README.md](prompts/README.md) for the outstanding requirement and recovery guidance.
+The 11 recovered VS Code Copilot prompt texts and available response texts in [prompts/vscode-copilot/](prompts/vscode-copilot/) remain partial extracts. A separate uploaded Copilot JSON export was also reviewed; because it contained credential-like strings, emails, and local paths, only a redacted derivative is included at [prompts/github-copilot-chat-history-redacted.json](prompts/github-copilot-chat-history-redacted.json). It contains 20 request records and serialized tool activity. No dedicated session-ID field exists, but a session-state UUID appears in file paths; this does not establish complete Copilot history. The overall AI conversation export requirement remains **NOT DONE**; original ChatGPT and Antigravity exports remain **NOT DONE**. See [prompts/README.md](prompts/README.md) for details.

@@ -23,6 +23,12 @@ The backend warning was the existing Starlette/HTTPX TestClient deprecation; it 
 
 No push was made as part of this verification.
 
+## Copilot chat export review
+
+The supplied `chat.json` was valid JSON (18,429,249 bytes; SHA-256 `6D27C9F8639E539D284527E5ACB1DBB2BD279A820D819C14ABAF75A5DC8DBFE1`). It contains 20 request records with prompt text, response items, unique request/response IDs, and chronological timestamps from 2026-12-11 12:13:04 UTC to 2026-12-12 20:36:53 UTC. The response arrays contain 1,344 serialized tool-invocation items. There is no dedicated session-ID field, although a session-state UUID occurs in file paths; this does not establish session boundaries or overall completeness. The structure looks like a real Copilot chat-history export, but its provenance cannot be authenticated from the file alone.
+
+The original upload was left unchanged; its SHA-256 was identical after inspection. It was not added to the repository because inspection found two signed-token-like matches in a tool-output record, 51 password assignments, 19 access-token assignments, email addresses, and local Windows paths including user-profile paths. Sensitive values are not reproduced here. The repository instead contains [`prompts/github-copilot-chat-history-redacted.json`](prompts/github-copilot-chat-history-redacted.json), a reserialized, modified derivative. A follow-up case-insensitive scan removed 49 literal/decoded matches of the local username from 28 string values. Targeted residual scans for credential assignments and email addresses passed. The absolute-path scan still reports 1,946 path-like matches; a session-state UUID remains in file-path strings. The derivative is not free of local path metadata and must not be described as fully path-scrubbed. This is not an original or complete export. Overall historical AI conversation exports remain **NOT DONE**; original ChatGPT and Antigravity exports remain **NOT DONE**.
+
 ## Final review-fix verification
 
 This verification was performed on the working tree based on `65ffe1a43edded825a76a167b150a87f32b49ca6`, before committing these changes. The backend run used the existing ignored `backend/.venv`; it was not a fresh environment.
